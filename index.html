@@ -650,14 +650,14 @@ function renderDeals(){
   if (personal){
     const cands = [];
     terms.forEach(t => {
-      const hits = search(t.term).slice(0, 25).filter(ok).sort((a, b) => (P[b].ph ? 1 : 0) - (P[a].ph ? 1 : 0) || score(b) - score(a)).slice(0, 2);
+      const hits = search(t.term).slice(0, 25).filter(i => ok(i) && P[i].ph).sort((a, b) => score(b) - score(a)).slice(0, 2);   // top deals always show a photo
       hits.forEach(i => cands.push({i, t}));
     });
     cands.sort((a, b) => score(b.i) - score(a.i)).forEach(c => push(c.i, c.t));
   }
   const nPersonal = pick.length;
   let c = P.map((p,i) => i).filter(i => P[i].f && ok(i) && P[i].p >= 12);
-  const withPh = c.filter(i => P[i].ph); c = (withPh.length >= 20 ? withPh : c).sort((a,b) => score(b) - score(a));
+  c = c.filter(i => P[i].ph).sort((a,b) => score(b) - score(a));
   for (const i of c){ if (pick.length >= 20) break; push(i, null); }
   $("dealsTitle").textContent = personal ? "Top 20 deals for you" : "Top 20 grocery deals";
   $("dealsLabel").textContent = personal
