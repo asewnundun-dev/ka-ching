@@ -329,6 +329,24 @@ footer .wrap{display:grid;gap:12px}
 .shop-f{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted);flex-wrap:wrap}
 .shop-f b{color:var(--ink);font:600 15px var(--mono)}
 .btn.incart{background:var(--save);color:#fff}
+.alt-note{margin-top:6px;font-size:12.5px;background:color-mix(in srgb,var(--c) 10%,var(--paper));border-left:3px solid var(--c);border-radius:8px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.alt-note .btn{margin-left:auto}
+.switch-all{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--save) 12%,var(--paper));border:1px solid var(--save);border-radius:var(--r);padding:12px 14px}
+.switch-all div{display:grid;gap:2px}
+.pgwrap{position:relative;max-width:640px;margin:0 auto;width:100%}
+.pgwrap img{max-width:100%}
+.hot{position:absolute;inset:0}
+.hs{position:absolute;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;padding:0}
+.hs:hover,.hs:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.hs.on{border-color:var(--save)}
+.hs i{position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 16px/24px var(--body);font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hs.on i{background:var(--save);color:#fff}
+.onpage{display:grid;gap:6px}
+.op-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px}
+.op{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.op .nm{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.op .hint{font-size:12px}
+.op .btn{grid-row:1/3;grid-column:2}
 .stale{color:var(--warn);font-size:12.5px;font-weight:600}
 main{padding-bottom:90px}
 @media (prefers-reduced-motion:reduce){.fab.bump{animation:none}}
@@ -409,11 +427,12 @@ main{padding-bottom:90px}
     <div class="viewer">
       <div class="stage">
         <button class="nav" id="prev" aria-label="Previous page">&#8249;</button>
-        <img id="page" alt="">
+        <div class="pgwrap"><img id="page" alt=""><div class="hot" id="hot"></div></div>
         <button class="nav" id="next" aria-label="Next page">&#8250;</button>
       </div>
       <div class="pager"><span class="mono" id="pageNo"></span><span class="hint">Use the arrow keys or swipe to turn pages.</span></div>
       <div class="strip" id="strip"></div>
+      <div class="onpage" id="onpage"></div>
     </div>
     <div class="card" id="branches" hidden></div>
   </section>
@@ -564,6 +583,7 @@ function lightbox(i){
   lb.innerHTML = `<div class="lb-card" role="dialog" aria-modal="true" aria-label="${esc(p.n)}"><img alt="" id="lbImg"><div class="body">
     <span class="store-tag" style="--c:${sc(p.s)}">${esc(STORE[p.s].name)}</span><b>${esc(p.n)}</b><span class="hint">${esc(zt(p))}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}</span>
     <div class="priceline"><b>${rs(p.p)}</b>${p.o?`<s>${rs(p.o)}</s><span class="saving">save ${rs(p.o-p.p)}</span>`:""}</div>
+    ${(a => a ? `<div class="alt-note" style="--c:${sc(P[a.j].s)}">Cheaper at <b>${esc(STORE[P[a.j].s].name)}</b>: ${esc(P[a.j].n)} ${esc(P[a.j].z || "")}, ${rs(P[a.j].p)} \u00b7 save about ${rs(a.save)} <button class="btn sm" data-zoom="${a.j}">See it</button></div>` : "")(cheaperAlt(i))}
     <div class="row"><button class="btn sm" data-cart="${i}">${cartBtnLabel(i)}</button><button class="btn line sm" data-add="${i}">+ List</button>${p.pg?`<button class="btn line sm" data-open="${p.s}:${p.pg}">See brochure page ${p.pg}</button>`:""}<button class="btn ghost sm" data-close>Close</button></div></div></div>`;
   lb.hidden = false;
   crop(i, 700).then(u => { const im = $("lbImg"); if (u && im) im.src = u; else if (im && p.pg) im.src = pageUrl(p.s, p.pg); });
@@ -915,6 +935,25 @@ function cartLoad(){ try { CART = JSON.parse(localStorage.getItem(CKEY) || "[]")
 function cartSave(){ try { localStorage.setItem(CKEY, JSON.stringify(CART)); } catch(e){} }
 const cartIdx = c => KIDX.has(c.k) ? KIDX.get(c.k) : null;
 function inCart(i){ const k = pkey(P[i]); const c = CART.find(x => x.k === k); return c ? c.qty : 0; }
+/* the same product cheaper at another supermarket: same brand, and cheaper per kg/L (or same size, cheaper) */
+function cheaperAlt(i){
+  const p = P[i], brand = (p._n.match(/[a-z][a-z0-9'&-]{2,}/) || [""])[0];
+  if (!brand) return null;
+  const sig = [...new Set(p._n.replace(/\(.*?\)/g, " ").replace(/[\/,&+-]/g, " ").split(/\s+/)
+    .filter(w => w.length > 2 && /^[a-z']+$/.test(w) && !STOP.includes(w) && !/^(refs?|all|the|and|with|pack|assorted)$/.test(w)))];
+  if (sig.length < 2) return null;
+  const need = Math.max(2, Math.ceil(sig.length * 0.6)), qty = x => x.u ? x.p / x.u : null;
+  let best = null;
+  for (const j of search(sig.slice(0, 3).join(" "))){
+    const q = P[j]; if (q.s === p.s || !q._n.startsWith(brand) || /\b(except|sauf)\b/.test(q._n)) continue;
+    if (sig.filter(w => hasWord(q._n, w)).length < need) continue;
+    let save = 0;
+    if (p.u != null && q.u != null && p.ub === q.ub){ const r = qty(q) / qty(p); if (r >= 0.5 && r <= 2 && q.u < p.u * 0.97) save = (p.u - q.u) / p.u * p.p; }
+    else if (p.z && q.z && norm(p.z).replace(/\s/g, "") === norm(q.z).replace(/\s/g, "") && q.p < p.p) save = p.p - q.p;
+    if (save > 1 && (!best || save > best.save)) best = {j, save};
+  }
+  return best;
+}
 function cartBtnLabel(i){ const q = inCart(i); return q ? `✓ In cart · ${q}` : "+ Add to cart"; }
 function cartAdd(i, qty = 1, silent, src){
   const p = P[i], k = pkey(p); let c = CART.find(x => x.k === k);
@@ -937,6 +976,7 @@ function cartChanged(){
   fab.classList.remove("bump"); void fab.offsetWidth; fab.classList.add("bump");
   document.querySelectorAll("[data-cart]").forEach(b => { const i = +b.dataset.cart; b.textContent = cartBtnLabel(i); b.classList.toggle("incart", !!inCart(i)); });
   if (view === "cart") renderCart();
+  if (view === "brochures") renderHotspots();
 }
 function renderCart(){
   const g = cartGroups(), body = $("cartBody"), acts = $("cartActs");
@@ -946,17 +986,21 @@ function renderCart(){
     return;
   }
   acts.innerHTML = `<button class="btn" id="cartPdf">Download PDF</button><button class="btn ghost" id="cartCopy">Copy as text</button><button class="btn line" id="cartEmpty">Empty cart</button>`;
+  const alts = new Map(); g.order.forEach(s => g.by[s].forEach(({c, i}) => { if (i != null){ const a = cheaperAlt(i); if (a) alts.set(c.k, {...a, qty: c.qty}); } }));
+  const altSave = [...alts.values()].reduce((a, x) => a + x.save * x.qty, 0);
   let h = `<div class="forecast"><div><div class="sub">Forecast at the till · ${g.units} item${g.units!==1?"s":""} · ${g.order.length} supermarket${g.order.length!==1?"s":""}</div>
       <div class="big">${rs(g.total)}</div><div class="sub" style="margin-top:6px">You save <b style="color:#7cf0b5">${rs(g.saved)}</b> vs normal shelf prices${g.total+g.saved>0?` (${Math.round(g.saved/(g.total+g.saved)*100)}%)`:""}</div></div>
       <div class="bars" aria-hidden="true">${g.order.map(s => { const sub = g.by[s].reduce((a, x) => a + x.p.p * x.c.qty, 0); return `<i style="--c:${sc(s)};flex:${Math.max(sub, .01)}"></i>`; }).join("")}</div>
       <div class="keys">${g.order.map(s => { const sub = g.by[s].reduce((a, x) => a + x.p.p * x.c.qty, 0); return `<span style="--c:${sc(s)}">${esc(STORE[s]?.name || s)} ${rs(sub)}</span>`; }).join("")}</div></div>`;
+  if (alts.size) h += `<div class="switch-all"><div><b>${alts.size} item${alts.size !== 1 ? "s are" : " is"} cheaper at another supermarket</b><span class="hint">Switching could save you about ${rs(altSave)}. Each one is marked below.</span></div><button class="btn" id="switchAll">Switch all</button></div>`;
   g.order.forEach(s => {
     const list = g.by[s], sub = list.reduce((a, x) => a + x.p.p * x.c.qty, 0), sv = list.reduce((a, x) => a + (x.p.o ? (x.p.o - x.p.p) * x.c.qty : 0), 0), n = list.reduce((a, x) => a + x.c.qty, 0);
     h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>${esc(STORE[s]?.name || s)}</h3><span class="hint ends ${STORE[s] ? endsCls(s) : ""}">${STORE[s] ? esc(endsText(s)) : ""}</span><span class="mono">${rs(sub)}</span></div>`;
     list.forEach(({c, i, p}) => {
       h += `<div class="cart-item">${i != null ? photoHTML(i) : `<span class="thumb blank" style="--c:${sc(s)}">?</span>`}
         <div class="li-main"><div class="nm">${esc(p.n)}</div><div class="hint">${esc(zt(p))}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""} · ${rs(p.p)} each${i != null && p.pg ? ` · <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>` : ""}</div>
-          ${i == null ? `<div class="stale">No longer in the current brochure: price may have changed</div>` : ""}</div>
+          ${i == null ? `<div class="stale">No longer in the current brochure: price may have changed</div>` : ""}
+          ${alts.has(c.k) ? (a => { const q = P[a.j]; return `<div class="alt-note" style="--c:${sc(q.s)}">Cheaper at <b>${esc(STORE[q.s].name)}</b>: ${esc(q.n)} ${esc(q.z || "")}, ${rs(q.p)}${q.u != null ? ` (${rs(q.u)}/${q.ub})` : ""} \u00b7 save about ${rs(a.save * a.qty)} <button class="btn sm" data-sw="${esc(c.k)}" data-to="${a.j}">Switch</button></div>`; })(alts.get(c.k)) : ""}</div>
         <div class="li-price"><b>${rs(p.p * c.qty)}</b>${p.o ? `<s>${rs(p.o * c.qty)}</s>` : ""}</div>
         <div class="ctl"><span class="qty"><button data-q="-1" data-k="${esc(c.k)}" aria-label="One less">−</button><span aria-live="polite">${c.qty}</span><button data-q="1" data-k="${esc(c.k)}" aria-label="One more">+</button></span>
           <button class="linkbtn" data-rm="${esc(c.k)}">Remove</button></div></div>`;
@@ -973,9 +1017,16 @@ function renderCart(){
     t += `\nForecast total: ${rs(g.total)} (you save ${rs(g.saved)})\n`;
     try { await navigator.clipboard.writeText(t); toast("Cart copied"); } catch(e){ toast("Copy is blocked here"); }
   };
+  const sa = $("switchAll"); if (sa) sa.onclick = () => { alts.forEach((a, k) => switchItem(k, a.j, true)); cartChanged(); toast(`Switched ${alts.size} item${alts.size !== 1 ? "s" : ""} to the cheaper supermarket`); };
   $("cartEmpty").onclick = () => { if ($("cartEmpty").dataset.sure){ CART = []; cartChanged(); toast("Cart emptied"); } else { $("cartEmpty").dataset.sure = 1; $("cartEmpty").textContent = "Tap again to empty"; } };
 }
+function switchItem(k, j, silent){
+  const c = CART.find(x => x.k === k); if (!c) return;
+  const qty = c.qty; CART = CART.filter(x => x !== c); cartAdd(j, qty, true, c.src);
+  if (!silent){ cartChanged(); toast(`Moved to ${STORE[P[j].s].name}`); }
+}
 $("cartBody").addEventListener("click", e => {
+  const sw = e.target.closest("[data-sw]"); if (sw){ switchItem(sw.dataset.sw, +sw.dataset.to); return; }
   const q = e.target.closest("[data-q]"); if (q){ const c = CART.find(x => x.k === q.dataset.k); if (c) cartSet(c.k, c.qty + +q.dataset.q); return; }
   const rm = e.target.closest("[data-rm]"); if (rm){ cartSet(rm.dataset.rm, 0); return; }
   if (e.target.closest("a[data-open]")) e.preventDefault();
@@ -1173,8 +1224,24 @@ function renderBrochure(){
     strip.innerHTML = Array.from({length:n}, (_,k) => `<button class="tn" data-p="${k+1}" aria-label="Page ${k+1}" style="background-image:url(brochures/${brStore}/thumbs.webp);background-size:${cols*72}px auto;background-position:-${(k%cols)*72}px -${Math.floor(k/cols)*102}px"><span>${k+1}</span></button>`).join("");
   }
   strip.querySelectorAll(".tn").forEach(b => b.setAttribute("aria-current", +b.dataset.p === brPage));
+  renderHotspots();
   strip.querySelector(`[data-p="${brPage}"]`)?.scrollIntoView({block:"nearest", inline:"center"});
   renderBranches();
+}
+/* interactive brochure: tap a product on the page, or pick it from the list under the page */
+function pageProducts(){ return P.map((p, i) => i).filter(i => P[i].s === brStore && P[i].pg === brPage); }
+function renderHotspots(){
+  const im = $("page"), hot = $("hot"), ids = pageProducts();
+  const draw = () => {
+    if (!im.naturalWidth) return;
+    const H = im.naturalHeight * 900 / im.naturalWidth;
+    hot.innerHTML = ids.filter(i => P[i].ph).map(i => { const [x0, y0, x1, y1] = P[i].ph, p = P[i];
+      return `<button class="hs${inCart(i) ? " on" : ""}" data-zoom="${i}" style="--c:${sc(p.s)};left:${x0/9}%;top:${y0/H*100}%;width:${(x1-x0)/9}%;height:${(y1-y0)/H*100}%" aria-label="${esc(p.n)}, ${rs(p.p)}: details and add to cart"><i aria-hidden="true">${inCart(i) ? "\u2713" : "+"}</i></button>`; }).join("");
+  };
+  if (im.complete) draw(); im.onload = draw;
+  $("onpage").innerHTML = ids.length ? `<div class="label">${ids.length} product${ids.length !== 1 ? "s" : ""} on this page \u00b7 tap one on the page or add it here</div><div class="op-list">${ids.map(i => { const p = P[i];
+    return `<div class="op"><span class="nm">${esc(p.n)}</span><span class="hint">${esc(zt(p))}${p.z ? " \u00b7 " : ""}<b class="mono">${rs(p.p)}</b>${p.o ? ` <s>${rs(p.o)}</s>` : ""}</span><button class="btn sm${inCart(i) ? " incart" : ""}" data-cart="${i}">${cartBtnLabel(i)}</button></div>`; }).join("")}</div>`
+    : `<p class="hint">No grocery prices were read from this page (decorations, toys or adverts).</p>`;
 }
 $("strip").onclick = e => { const b = e.target.closest(".tn"); if (b){ brPage = +b.dataset.p; renderBrochure(); } };
 $("prev").onclick = () => { brPage--; renderBrochure(); };
