@@ -102,6 +102,18 @@ main{padding-block:22px 60px}
 .priceline b{font:600 20px var(--mono)}
 .priceline s{color:var(--muted);font:500 13px var(--mono)}
 .saving{color:var(--save);font-weight:700;font-size:13px}
+.ends{font:600 12px var(--body);color:var(--muted)}
+.ends.soon{color:var(--warn)}
+.ends.gone{color:var(--warn);text-decoration:line-through}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+@media (max-width:560px){.cal{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cal-i{padding:7px 9px;gap:0 6px}.cal-i .d{font-size:11px}.cal-i .n{font-size:17px}}
+.cal-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.cal-i b{font-weight:700}
+.cal-i .d{grid-column:1/3;font-size:12.5px;color:var(--muted)}
+.cal-i .n{grid-row:1/3;grid-column:3;font:600 20px/1 var(--mono);text-align:right}
+.cal-i .n small{display:block;font:600 10px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cal-i.soon .n{color:var(--warn)}
+.cal-i.gone{opacity:.55}
 .deal .acts{display:flex;gap:6px;margin-top:6px}
 .foryou{display:inline-block;align-self:start;background:color-mix(in srgb,var(--sticker) 35%,var(--paper));color:var(--ink);font:700 11px var(--body);border-radius:6px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph-blank{background:color-mix(in srgb,var(--c) 10%,var(--paper))!important;display:flex!important;flex-direction:column;justify-content:center;gap:6px;padding:14px!important;text-align:center}
@@ -196,6 +208,10 @@ textarea{width:100%;min-height:240px;resize:vertical;font:15px/1.6 var(--body);c
 footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--muted);font-size:13px}
 footer .wrap{display:grid;gap:12px}
 .refresh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.refresh-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border:2px solid var(--accent);border-radius:var(--r);padding:12px 14px}
+.rc-ic{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 15%,var(--paper));color:var(--accent);display:grid;place-items:center;font:700 22px var(--body)}
+.rc-t{display:grid;gap:2px;min-width:0}
+@media (max-width:560px){.refresh-card{grid-template-columns:auto minmax(0,1fr)}.refresh-card .btn{grid-column:1/-1}}
 /* insights */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:4px}
@@ -358,6 +374,7 @@ main{padding-bottom:90px}
   <section class="view" id="v-brochures" hidden>
     <div class="head"><div><div class="label" id="brValid"></div><h2 id="brTitle">Brochures</h2></div>
       <a class="btn line sm" id="brOrig" href="#" target="_blank" rel="noopener">Open on the store's site</a></div>
+    <div class="view" style="gap:8px"><div class="label" id="calLabel">Promo calendar</div><div class="cal" id="cal"></div></div>
     <div class="chips" id="brStores"></div>
     <div class="viewer">
       <div class="stage">
@@ -415,6 +432,20 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const rs = n => "Rs " + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2019']/g,"'");
 const sc = slug => `var(--s-${slug})`;
+/* ---------- promo dates ---------- */
+const DAY = 864e5, MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const pdate = iso => { if (!iso) return null; const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d); };
+const fdate = (d, wd) => (wd ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " " : "") + d.getDate() + " " + MON[d.getMonth()];
+function daysLeft(slug){ const e = pdate(STORE[slug]?.end); return e ? Math.round((e - today0()) / DAY) : null; }
+function endsText(slug, long){
+  const st = STORE[slug]; const e = pdate(st?.end); if (!e) return st?.validity || "";
+  const n = daysLeft(slug);
+  if (n < 0) return `Promo ended ${fdate(e)}`;
+  const left = n === 0 ? "last day today" : n === 1 ? "ends tomorrow" : `${n} days left`;
+  return long ? `${fdate(pdate(st.start))} \u2013 ${fdate(e, true)} \u00b7 ${left}` : `Ends ${fdate(e)} \u00b7 ${left}`;
+}
+const endsCls = slug => { const n = daysLeft(slug); return n == null ? "" : n < 0 ? "gone" : n <= 3 ? "soon" : ""; };
 let DATA, P = [], STORE = {}, STORES = [];
 
 /* ---------- photos: crop product boxes out of brochure pages ---------- */
@@ -542,7 +573,7 @@ function renderDeals(){
       ${p.ph ? `<button class="ph" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}"><img data-crop="${i}" data-size="640" alt=""></button>` : `<div class="ph ph-blank" aria-hidden="true"><span class="pb-n">${esc(p.n)}</span><span class="pb-z">${esc(p.z||"")}</span><span class="pb-s">No photo \u00b7 see page ${p.pg||""}</span></div>`}
       <span class="rank">#${k+1}</span><span class="off">${pct}%<small>OFF</small></span>
       <div class="body">${w ? `<span class="foryou" title="${esc(w.why)}">For “${esc(w.term.length > 26 ? w.term.slice(0,25) + "…" : w.term)}”</span>` : ""}<span class="store-tag">${esc(STORE[p.s].name)}</span><span class="nm">${esc(p.n)}</span><span class="sz">${esc(p.z||"")}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""}</span>
-        <div class="priceline"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="saving">You save ${rs(p.o-p.p)}</span>
+        <div class="priceline"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="saving">You save ${rs(p.o-p.p)}</span><span class="ends ${endsCls(p.s)}">${esc(endsText(p.s))}</span>
         <div class="acts"><button class="btn sm${inCart(i)?" incart":""}" data-cart="${i}"${w ? ` data-src="${esc(w.term)}"` : ""}>${cartBtnLabel(i)}</button>${p.pg?`<button class="btn line sm" data-open="${p.s}:${p.pg}">Page ${p.pg}</button>`:""}</div></div>
     </article>`; }).join("") : `<div class="empty">No discounts in this store's current brochure.</div>`;
   hydrate($("deals"));
@@ -717,7 +748,7 @@ function buildPlan(){
   order.forEach(s => {
     const sub = by[s].reduce((a,r) => a + P[r.pick].p*r.qty, 0);
     const tb = TRAVEL && TRAVEL.branch && TRAVEL.branch[s], tk = TRAVEL ? TRAVEL.nodes.indexOf(s) : -1;
-    h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>Buy at ${esc(STORE[s].name)}</h3><span class="hint">${tb ? `${esc(tb.name)} \u00b7 ${TRAVEL.km[0][tk].toFixed(1)} km \u00b7 ` : ""}${esc(STORE[s].validity)}</span><span class="mono">${rs(sub)}</span></div>`;
+    h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>Buy at ${esc(STORE[s].name)}</h3><span class="hint">${tb ? `${esc(tb.name)} \u00b7 ${TRAVEL.km[0][tk].toFixed(1)} km \u00b7 ` : ""}<span class="ends ${endsCls(s)}">${esc(endsText(s))}</span></span><span class="mono">${rs(sub)}</span></div>`;
     by[s].forEach(r => { const p = P[r.pick];
       h += `<div class="line-item">${photoHTML(r.pick)}<div class="li-main"><div class="q">${esc(r.line)}</div><div class="nm">${r.qty>1?`${r.qty} \u00d7 `:""}${esc(p.n)}</div><div class="hint">${esc(p.z||"")}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}${p.pg?` \u00b7 <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>`:""}</div></div>
         <div class="li-price"><b>${rs(p.p*r.qty)}</b>${p.o?`<s>${rs(p.o*r.qty)}</s>`:""}</div>`;
@@ -766,7 +797,6 @@ async function makePdf(M0, btn){
   if (!M0) return;
   const label = btn.textContent; btn.disabled = true; btn.textContent = "Building PDF…";
   try {
-
     const {jsPDF} = await loadJsPdf();
     const doc = new jsPDF({unit:"pt", format:"a4"}); const W = 595, H = 842, M = 36;
     let y = 0;
@@ -808,8 +838,7 @@ async function makePdf(M0, btn){
       doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(91,100,120); M0.missing.forEach(l => { doc.text(ascii("- " + l), M, y); y += 14; }); }
     need(30); doc.setFontSize(8); doc.setTextColor(140,146,160);
     doc.text("Promo prices are valid only during each store's brochure dates. Photos are cropped from the brochures.", M, H - M + 10);
-    const fname = `ka-ching-${M0.file}-${DATA.meta.generated}.pdf`, blob = doc.output("blob");
-    const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = fname; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    { const u = URL.createObjectURL(doc.output("blob")), a = document.createElement("a"); a.href = u; a.download = `ka-ching-${M0.file}-${DATA.meta.generated}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
     toast("PDF saved");
   } catch(e){
     if (e && e.code === "declined") toast("Download cancelled");
@@ -864,7 +893,7 @@ function renderCart(){
       <div class="keys">${g.order.map(s => { const sub = g.by[s].reduce((a, x) => a + x.p.p * x.c.qty, 0); return `<span style="--c:${sc(s)}">${esc(STORE[s]?.name || s)} ${rs(sub)}</span>`; }).join("")}</div></div>`;
   g.order.forEach(s => {
     const list = g.by[s], sub = list.reduce((a, x) => a + x.p.p * x.c.qty, 0), sv = list.reduce((a, x) => a + (x.p.o ? (x.p.o - x.p.p) * x.c.qty : 0), 0), n = list.reduce((a, x) => a + x.c.qty, 0);
-    h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>${esc(STORE[s]?.name || s)}</h3><span class="hint">${esc(STORE[s]?.validity || "")}</span><span class="mono">${rs(sub)}</span></div>`;
+    h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>${esc(STORE[s]?.name || s)}</h3><span class="hint ends ${STORE[s] ? endsCls(s) : ""}">${STORE[s] ? esc(endsText(s)) : ""}</span><span class="mono">${rs(sub)}</span></div>`;
     list.forEach(({c, i, p}) => {
       h += `<div class="cart-item">${i != null ? photoHTML(i) : `<span class="thumb blank" style="--c:${sc(s)}">?</span>`}
         <div class="li-main"><div class="nm">${esc(p.n)}</div><div class="hint">${esc(p.z||"")}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""} · ${rs(p.p)} each${i != null && p.pg ? ` · <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>` : ""}</div>
@@ -1025,13 +1054,23 @@ function renderBranches(){
     <div class="br-list">${list.map(b => `<div class="br${near && near[0] === b.i ? " near" : ""}"><div><b>${esc(b.name)}</b>${near && near[0] === b.i ? ` <span class="best">Nearest by road · ${near[1].toFixed(1)} km · ${Math.round(near[2])} min</span>` : home ? ` <span class="hint">${hav(home, b).toFixed(1)} km straight line</span>` : ""}<div class="hint">${esc(b.address.replace(/,?\s*Mauritius$/i, ""))}</div></div>
       ${/^https:\/\//.test(b.maps || "") ? `<a class="btn line sm" href="${esc(b.maps)}" target="_blank" rel="noopener">Map</a>` : ""}</div>`).join("")}</div>`;
 }
+function renderCalendar(){
+  const live = STORES.filter(s => s.items && s.end).sort((a, b) => a.end.localeCompare(b.end));
+  $("calLabel").textContent = `Promo calendar \u00b7 prices updated ${fdate(pdate(DATA.meta.generated), true)} \u00b7 soonest to end first`;
+  $("cal").innerHTML = live.map(st => { const n = daysLeft(st.slug), e = pdate(st.end);
+    return `<button class="cal-i ${endsCls(st.slug)}" data-cal="${st.slug}" style="--c:${sc(st.slug)}"><b>${esc(st.name)}</b>
+      <span class="n">${n < 0 ? "\u2013" : n}<small>${n < 0 ? "ended" : n === 1 ? "day left" : "days left"}</small></span>
+      <span class="d">${fdate(pdate(st.start))} \u2013 ${fdate(e, true)}</span></button>`; }).join("");
+  $("cal").onclick = e => { const b = e.target.closest("[data-cal]"); if (b){ brStore = b.dataset.cal; brPage = 1; renderBrochure(); } };
+}
 function renderBrochure(){
+  renderCalendar();
   const live = STORES.filter(s => s.pages);
   if (!brStore || !STORE[brStore] || !STORE[brStore].pages) brStore = live[0].slug;
   storeChips($("brStores"), brStore, s => { brStore = s; brPage = 1; renderBrochure(); }, false, false);
   $("brStores").querySelectorAll(".chip").forEach(b => { if (!STORE[b.dataset.s].pages) b.disabled = true; });
   const s = STORE[brStore], n = s.pages; brPage = Math.max(1, Math.min(n, brPage));
-  $("brTitle").textContent = `${s.name} brochure`; $("brValid").textContent = s.validity || "";
+  $("brTitle").textContent = `${s.name} brochure`; $("brValid").textContent = s.end ? "Promo " + endsText(s.slug, true) : (s.validity || "");
   $("brOrig").href = s.url; document.querySelector(".viewer").style.setProperty("--c", sc(brStore));
   const im = $("page"); im.src = pageUrl(brStore, brPage); im.alt = `${s.name} brochure, page ${brPage} of ${n}`;
   $("pageNo").textContent = `Page ${brPage} of ${n}`; $("prev").disabled = brPage <= 1; $("next").disabled = brPage >= n;
@@ -1237,7 +1276,7 @@ async function boot(){
   catch(e){ document.querySelector("main").innerHTML = `<div class="empty">The price list did not load. Reload the page to try again.</div>`; return; }
   P = DATA.products; STORES = DATA.meta.stores; STORES.forEach(s => STORE[s.slug] = s); prep();
   const live = STORES.filter(s => s.items), deals = P.filter(p => p.o).length;
-  $("stats").innerHTML = `<div class="stat"><b>${P.length.toLocaleString()}</b><span>prices</span></div><div class="stat"><b>${live.length}</b><span>stores</span></div><div class="stat"><b>${deals.toLocaleString()}</b><span>on promo</span></div><div class="stat"><b>${esc(DATA.meta.generated.slice(5).split("-").reverse().join("/"))}</b><span>updated</span></div>`;
+  $("stats").innerHTML = `<div class="stat"><b>${P.length.toLocaleString()}</b><span>prices</span></div><div class="stat"><b>${live.length}</b><span>stores</span></div><div class="stat"><b>${deals.toLocaleString()}</b><span>on promo</span></div><div class="stat"><b>${esc(fdate(pdate(DATA.meta.generated)))}</b><span>updated</span></div>`;
   saveList();
   P.forEach((p, i) => KIDX.set(pkey(p), i));
   cartLoad(); cartChanged(); $("fab").classList.remove("bump");
