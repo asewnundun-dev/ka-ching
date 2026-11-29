@@ -333,6 +333,19 @@ footer .wrap{display:grid;gap:12px}
 .alt-note .btn{margin-left:auto}
 .switch-all{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--save) 12%,var(--paper));border:1px solid var(--save);border-radius:var(--r);padding:12px 14px}
 .switch-all div{display:grid;gap:2px}
+.rc-body{padding:12px 16px 16px;display:grid;gap:10px;justify-items:start}
+.rc-body > .btn{cursor:pointer}
+#rcOut{width:100%;display:grid;gap:8px}
+.rc-sum{background:var(--band);color:#fff;border-radius:12px;padding:12px 14px;display:grid;gap:4px;width:100%}
+.rc-sum b{font:600 24px var(--mono)}
+.rc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:start;border-top:1px solid var(--line);padding:8px 0}
+.rc-row input{margin-top:3px;width:18px;height:18px}
+.rc-row .t{font:600 13px var(--mono);overflow-wrap:anywhere}
+.rc-row .m{grid-column:2/3;font-size:12.5px;color:var(--muted)}
+.rc-row .m b{color:var(--c)}
+.rc-row .v{text-align:right;font:600 13px var(--mono);grid-row:1/3;grid-column:3}
+.rc-row .v small{display:block;color:var(--save);font-weight:700}
+.rc-row.off{opacity:.45}
 .pgwrap{position:relative;max-width:640px;margin:0 auto;width:100%}
 .pgwrap img{max-width:100%}
 .hot{position:absolute;inset:0}
@@ -440,6 +453,15 @@ main{padding-bottom:90px}
   <section class="view" id="v-cart" hidden>
     <div class="head"><div><div class="label">Consolidated per supermarket · promo prices</div><h2>My cart</h2></div>
       <div class="row" id="cartActs"></div></div>
+    <div class="receipt card" id="receipt">
+      <div class="card-h"><h3>Check a receipt</h3><span class="hint">Did you pay too much? Snap your till receipt.</span></div>
+      <div class="rc-body">
+        <label class="btn" for="rcFile">Take or upload a photo</label>
+        <input type="file" id="rcFile" accept="image/*" capture="environment" hidden>
+        <span class="hint" id="rcMsg">Ka-Ching! reads each line and compares what you paid with the cheapest promo price in this month's brochures.</span>
+        <div id="rcOut"></div>
+      </div>
+    </div>
     <div id="cartBody" class="view"></div>
   </section>
 
@@ -1020,6 +1042,62 @@ function renderCart(){
   const sa = $("switchAll"); if (sa) sa.onclick = () => { alts.forEach((a, k) => switchItem(k, a.j, true)); cartChanged(); toast(`Switched ${alts.size} item${alts.size !== 1 ? "s" : ""} to the cheaper supermarket`); };
   $("cartEmpty").onclick = () => { if ($("cartEmpty").dataset.sure){ CART = []; cartChanged(); toast("Cart emptied"); } else { $("cartEmpty").dataset.sure = 1; $("cartEmpty").textContent = "Tap again to empty"; } };
 }
+/* ---------- receipt check: what you paid vs the cheapest promo price this month ---------- */
+let TESS = null; const OCR_LOCAL = true;    // the website ships the reader in lib/ocr; elsewhere it loads from the CDN
+function loadTess(){
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!TESS) TESS = new Promise((res, rej) => { const sc_ = document.createElement("script"); sc_.src = OCR_LOCAL ? "lib/ocr/tesseract.min.js" : "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc_.onload = () => res(window.Tesseract); sc_.onerror = rej; document.head.append(sc_); });
+  return TESS;
+}
+function parseReceiptText(t){
+  const out = [];
+  t.split(/\r?\n/).forEach(l => {
+    l = l.replace(/\s+/g, " ").trim();
+    if (!l || /total|tva|vat|cash|change|rendu|card|carte|visa|subtotal|sous|tel|merci|thank|receipt|ticket|date|caisse|qty|article/i.test(l)) return;
+    const m = l.match(/^(.*?[A-Za-z]{2}.*?)\s+(?:(\d+)\s*[xX@*]\s*[\d.,]+\s+)?(\d{1,5}[.,]\d{2})\s*[A-Z]?$/);
+    if (!m) return;
+    const qm = m[1].match(/^(\d+)\s*[xX*]\s*(.+)$/);
+    out.push({text: (qm ? qm[2] : m[1]).replace(/^\d{1,5}[.,]\d{2}\s+/, "").trim(), qty: +(m[2] || (qm && qm[1]) || 1), price: +m[3].replace(",", ".")});
+  });
+  return out;
+}
+function receiptMatch(text){
+  let hits = search(text);
+  if (!hits.length){       // receipts abbreviate: try the two or three longest words
+    const w = norm(text).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(x => x.length > 2 && !/^\d+$/.test(x)).sort((a, b) => b.length - a.length);
+    for (const k of [3, 2]) { if (w.length >= k){ hits = search(w.slice(0, k).join(" ")); if (hits.length) break; } }
+  }
+  return hits.length ? hits[0] : null;
+}
+async function readReceipt(file){
+  const msg = $("rcMsg"), out = $("rcOut"); out.innerHTML = ""; let items = null, store = "";
+  
+  if (!items){
+    msg.textContent = "Reading the receipt (first time takes a little longer)\u2026";
+    try {
+      const T = await loadTess(), base = new URL("lib/ocr/", location.href).href;
+      const w = OCR_LOCAL ? await T.createWorker("eng", 1, {workerPath: base + "worker.min.js", corePath: base, langPath: base, gzip: true, workerBlobURL: false}) : await T.createWorker("eng");
+      const r = await w.recognize(file); await w.terminate(); items = parseReceiptText(r.data.text || "");
+    }
+    catch(e){ msg.innerHTML = `The receipt reader couldn't start here. Try another browser, or type the items into your shopping list.`; return; }
+  }
+  if (!items.length){ msg.textContent = "No product lines with prices were found. Try a sharper, straight photo in good light."; return; }
+  const rows = items.map(x => { const j = receiptMatch(x.text); const each = x.price / x.qty; return {...x, j, each, save: j != null && P[j].p < each ? (each - P[j].p) * x.qty : 0}; });
+  const draw = () => {
+    const on = rows.filter(r => !r.off), paid = on.reduce((a, r) => a + r.price, 0), save = on.reduce((a, r) => a + r.save, 0), found = on.filter(r => r.j != null).length;
+    out.innerHTML = `<div class="rc-sum"><span>${store ? esc(store) + " \u00b7 " : ""}${on.length} line${on.length !== 1 ? "s" : ""} \u00b7 you paid ${rs(paid)}</span>
+      <b>${save > 0 ? "You could have saved " + rs(save) : "Well done: nothing cheaper found"}</b>
+      <span class="hint" style="color:#d6ddef">${found} of ${on.length} items matched with this month's brochures. Untick any wrong match.</span></div>` +
+      rows.map((r, k) => { const q = r.j != null ? P[r.j] : null;
+        return `<div class="rc-row${r.off ? " off" : ""}"><input type="checkbox" data-rc="${k}" ${r.off ? "" : "checked"} aria-label="Include ${esc(r.text)}"><span class="t">${r.qty > 1 ? r.qty + " \u00d7 " : ""}${esc(r.text)}</span>
+          <span class="v">${rs(r.price)}${r.save > 0 ? `<small>save ${rs(r.save)}</small>` : ""}</span>
+          <span class="m" style="--c:${q ? sc(q.s) : "var(--muted)"}">${q ? `${r.save > 0 ? "Cheapest" : "Best promo"}: ${esc(q.n)} ${esc(q.z || "")} at <b>${esc(STORE[q.s].name)}</b> ${rs(q.p)}${r.qty > 1 ? " each" : ""}` : "No match in this month's brochures"}</span></div>`; }).join("");
+    msg.textContent = "Prices compared with this month's promos, which may differ from the day you shopped.";
+  };
+  out.onchange = e => { const c = e.target.closest("[data-rc]"); if (c){ rows[+c.dataset.rc].off = !c.checked; draw(); } };
+  draw();
+}
+$("rcFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) readReceipt(f); e.target.value = ""; });
 function switchItem(k, j, silent){
   const c = CART.find(x => x.k === k); if (!c) return;
   const qty = c.qty; CART = CART.filter(x => x !== c); cartAdd(j, qty, true, c.src);
