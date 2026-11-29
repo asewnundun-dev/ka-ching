@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head><body>
+<title>Ka-Ching! Invite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: navy till-band hero with a live-looking deal card, then six feature tiles, then a 3-step "how to start" and the open button. Same brand as the app. */
+:root{
+  --bg:#f4f6fb; --paper:#ffffff; --ink:#14213d; --muted:#5b6478; --line:#e1e5ef;
+  --band:#14213d; --accent:#ff5a36; --accent-ink:#ffffff; --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#0a8f5a;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1424; --paper:#161e33; --ink:#e8ecf6; --muted:#9aa4bd; --line:#263152; --band:#0a0f1d; --accent:#ff7a5c; --accent-ink:#1a0600; --save:#3ddc97; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1424; --paper:#161e33; --ink:#e8ecf6; --muted:#9aa4bd; --line:#263152; --band:#0a0f1d; --accent:#ff7a5c; --accent-ink:#1a0600; --save:#3ddc97; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--sticker);outline-offset:3px}
+
+.hero{background:var(--band);color:#fff;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:48px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center;position:relative}
+@media (max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.coin{width:56px;height:56px;border-radius:50%;background:var(--sticker);color:var(--sticker-ink);display:grid;place-items:center;font:800 26px var(--display);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);flex:none}
+.brand b{font:800 clamp(40px,8vw,64px)/.95 var(--display);letter-spacing:-.02em}
+.brand b span{color:var(--sticker)}
+.hero h1{font-size:clamp(24px,4.2vw,34px);font-weight:700;line-height:1.15}
+.hero p{color:#c9d3ea;margin:12px 0 22px;max-width:46ch}
+.stores{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.stores span{font:600 12.5px var(--body);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);display:inline-flex;gap:6px;align-items:center}
+.stores i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:var(--accent-ink);font:700 17px var(--body);padding:14px 22px;border-radius:14px;text-decoration:none;box-shadow:0 10px 26px rgba(255,90,54,.35)}
+.cta:hover{filter:brightness(1.05)}
+.confetti{position:absolute;inset:0;pointer-events:none;opacity:.45}
+.confetti i{position:absolute;width:10px;height:10px;border-radius:2px}
+
+/* demo deal card */
+.demo{position:relative;justify-self:center;width:min(100%,290px)}
+.deal{background:#fff;color:#14213d;border-radius:18px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.35);transform:rotate(2deg)}
+.deal .ph{aspect-ratio:1.25/1;background:linear-gradient(160deg,#eaf3ff,#fff);display:grid;place-items:center;border-bottom:4px solid #e63946;position:relative}
+.tube{width:72%;height:34%;border-radius:12px;background:linear-gradient(90deg,#d71920 0 62%,#f6f7fb 62%);display:flex;align-items:center;padding-left:14px;color:#fff;font:800 22px var(--display);box-shadow:0 8px 16px rgba(0,0,0,.15);transform:rotate(-6deg)}
+.off{position:absolute;top:10px;right:10px;background:var(--sticker);color:var(--sticker-ink);font:800 18px/1 var(--display);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;text-align:center;transform:rotate(-10deg)}
+.off small{display:block;font:700 9px var(--body)}
+.deal .b{padding:12px 14px 14px;display:grid;gap:3px}
+.tag{font:700 11px var(--body);color:#e63946;text-transform:uppercase;letter-spacing:.05em}
+.deal .n{font-weight:600}
+.deal .pr{display:flex;gap:8px;align-items:baseline}
+.deal .pr b{font:600 21px var(--mono)}
+.deal .pr s{color:#5b6478;font:500 13px var(--mono)}
+.deal .sv{color:#0a8f5a;font-weight:700;font-size:13.5px}
+.note{position:absolute;left:-12px;bottom:-18px;background:var(--sticker);color:var(--sticker-ink);font:700 13px var(--body);padding:8px 12px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+
+main{padding-block:44px 56px;display:grid;gap:44px}
+.sec-h{display:grid;gap:4px;margin-bottom:18px}
+.sec-h h2{font-size:clamp(24px,4vw,32px)}
+.sec-h p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--t)}
+.f h3{font-size:18px}
+.f p{margin:0;color:var(--muted);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:s}
+@media (max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.st{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.st b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px var(--mono)}
+.st div{min-width:0}
+.st h3{font-size:17px;margin-bottom:2px}
+.st p{margin:0;color:var(--muted);font-size:14.5px}
+.end{background:var(--band);color:#fff;border-radius:20px;padding:26px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.end h2{font-size:clamp(22px,3.6vw,28px)}
+.end p{margin:4px 0 0;color:#c9d3ea}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.copy{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 15px var(--body);padding:13px 18px;border-radius:14px;cursor:pointer}
+footer{color:var(--muted);font-size:13px;padding-bottom:36px}
+.share{padding-bottom:40px}
+.share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.share-grid{grid-template-columns:minmax(0,1fr)}}
+.wa,.mail{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font:700 15px var(--body);cursor:pointer;text-decoration:none;color:#fff;background:#1fa855}
+.mail{background:#3b82f6}
+.wa.sm,.mail.sm{padding:10px 14px;flex:none}
+.num{display:grid;gap:6px;margin-top:6px}
+.num label{font:600 13px var(--body)}
+.num-row{display:flex;gap:6px;align-items:center;min-width:0}
+.num-row input{flex:1;min-width:0;font:16px var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cc{font:600 15px var(--mono);color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted)}
+.copy2{border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px var(--body);padding:10px 14px;border-radius:12px;cursor:pointer;justify-self:start;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.deal{transition:transform .3s}.demo:hover .deal{transform:rotate(0) translateY(-4px)}}
+</style>
+
+<header class="hero">
+  <div class="confetti" aria-hidden="true" id="cf"></div>
+  <div class="wrap">
+    <div>
+      <div class="brand"><div class="coin" aria-hidden="true">Rs</div><b>Ka-<span>Ching!</span></b></div>
+      <h1>Find the cheapest groceries in Mauritius, without flipping through 7 brochures.</h1>
+      <p>Every month, Ka-Ching! reads the promo brochures of the big supermarkets and tells you where each item is cheapest.</p>
+      <div class="stores" aria-label="Supermarkets included">
+        <span style="--c:#e63946"><i></i>Dream Price</span><span style="--c:#3b82f6"><i></i>Super U</span><span style="--c:#f08a24"><i></i>Intermart</span>
+        <span style="--c:#16a34a"><i></i>Lolo</span><span style="--c:#d946ef"><i></i>KingSavers</span><span style="--c:#14b8a6"><i></i>GSR</span><span style="--c:#a855f7"><i></i>WAY</span>
+      </div>
+      <a class="cta" href="./" target="_blank" rel="noopener">Open Ka-Ching! &rarr;</a>
+    </div>
+    <div class="demo" aria-label="Example of a deal in the app">
+      <div class="deal">
+        <div class="ph"><div class="tube">Colgate</div><span class="off">65%<small>OFF</small></span></div>
+        <div class="b"><span class="tag">Dream Price</span><span class="n">Colgate Toothpaste Max Clean 75ml</span>
+          <div class="pr"><b>Rs 40.95</b><s>Rs 116.00</s></div><span class="sv">You save Rs 75.05</span></div>
+      </div>
+      <span class="note">A real deal from this month</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <div class="sec-h"><h2>What it does, at a glance</h2><p>Six things that make the monthly shop cheaper.</p></div>
+    <div class="grid">
+      <div class="f"><span class="ic" style="--t:#ffe9b0">🔥</span><h3>Top deals</h3><p>The 20 biggest discounts this month, with product photos and how much you save.</p></div>
+      <div class="f"><span class="ic" style="--t:#dbe7ff">🔍</span><h3>Search prices</h3><p>Type any product, in English or French, and see which shop sells it cheapest.</p></div>
+      <div class="f"><span class="ic" style="--t:#d9f5e6">📝</span><h3>Shopping plan</h3><p>Type or upload your list. Get exactly what to buy in each supermarket.</p></div>
+      <div class="f"><span class="ic" style="--t:#ffe0d8">🛒</span><h3>Cart &amp; total</h3><p>Add the best deals and see what you'll pay at the till before you leave home.</p></div>
+      <div class="f"><span class="ic" style="--t:#efe2ff">📄</span><h3>PDF to take along</h3><p>Download your plan with prices and photos, split by shop.</p></div>
+      <div class="f"><span class="ic" style="--t:#d8f4f1">📈</span><h3>Price trends</h3><p>Follow how grocery prices change month after month. It learns what you buy, too.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Getting started takes a minute</h2><p>Works in any browser, on your phone or laptop. Nothing to install.</p></div>
+    <div class="steps">
+      <div class="st"><b>1</b><div><h3>Open the link</h3><p>Tap “Open Ka-Ching!” on this page.</p></div></div>
+      <div class="st"><b>2</b><div><h3>No account needed</h3><p>No sign-up, no password. Your list and cart stay on your own phone or laptop.</p></div></div>
+      <div class="st"><b>3</b><div><h3>Add your list</h3><p>Type your groceries and Ka-Ching! shows where to buy each one.</p></div></div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div><h2>Happy shopping, and happy saving!</h2><p>Prices are refreshed every month from the supermarkets' own brochures.</p></div>
+    <div class="row">
+      <a class="cta" href="./" target="_blank" rel="noopener">Open Ka-Ching! &rarr;</a>
+      <button class="copy" id="copy">Copy app link</button>
+      <a class="copy" href="#share" style="text-decoration:none">Share on WhatsApp or email</a>
+    </div>
+  </section>
+</main>
+
+<section class="wrap share" id="share">
+  <div class="sec-h"><h2>Share Ka-Ching!</h2><p>Send this page to family and friends in one tap.</p></div>
+  <div class="share-grid">
+    <div class="f">
+      <span class="ic" style="--t:#d9f5e6">💬</span><h3>WhatsApp</h3>
+      <p>Pick contacts or a group in WhatsApp, or type one number to send straight to it.</p>
+      <a class="wa" id="waAny" target="_blank" rel="noopener" href="#">Share on WhatsApp</a>
+      <form id="waForm" class="num" autocomplete="off">
+        <label for="waNum">Or send to a number</label>
+        <div class="num-row"><span class="cc">+230</span><input id="waNum" type="tel" inputmode="numeric" placeholder="5 123 4567" aria-describedby="waHint"><button class="wa sm" type="submit">Send</button></div>
+        <span class="hint" id="waHint">Mauritius numbers. For another country, type the full number with its code, e.g. +33 6 12 34 56 78.</span>
+      </form>
+    </div>
+    <div class="f">
+      <span class="ic" style="--t:#dbe7ff">✉️</span><h3>Email</h3>
+      <p>Type an address, or leave it empty and choose people in your email app.</p>
+      <form id="mailForm" class="num" autocomplete="off">
+        <label for="mailTo">Email address (optional)</label>
+        <div class="num-row"><input id="mailTo" type="email" placeholder="name@example.com"><button class="mail sm" type="submit">Email</button></div>
+      </form>
+      <button class="copy2" id="copyMsg">Copy the message</button>
+      <span class="hint">If your email app doesn't open, copy the message and paste it into an email yourself.</span>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">Promo prices are valid only during each supermarket's brochure dates. Always check the price in store.</footer>
+
+<script>
+(() => {
+  const cols = ["#ffc93c","#ff5a36","#2dd4bf","#8b5cf6","#4ade80","#6b93ff"]; let h = "";
+  for (let k = 0; k < 24; k++) h += `<i style="left:${(k*37)%100}%;top:${(k*53)%100}%;background:${cols[k%6]};transform:rotate(${(k*47)%90}deg)"></i>`;
+  document.getElementById("cf").innerHTML = h;
+  const INVITE = location.href.split("#")[0];
+  const APP = new URL("./", location.href).href;
+  const MSG = "\ud83d\uded2 *Ka-Ching!* \u2013 pay less for your groceries\n\nHi! I found an easy way to save on the monthly shopping. Ka-Ching! checks every supermarket promo in Mauritius and shows you where each item is cheapest.\n\n\u2b50 Top 20 deals of the month, with photos\n\ud83d\udd0e Search any product and see who sells it cheapest\n\ud83d\udcdd Paste your shopping list and get a plan: what to buy, and where\n\ud83d\uded2 A cart that tells you what you'll pay at the till\n\ud83d\udcc4 Download your plan as a PDF\n\ud83d\udcd6 Flip through all the brochures in one place\n\ud83d\udcc8 See how prices change month after month\n\nDream Price, Super U, Intermart, Lolo, KingSavers, GSR and WAY, updated every month.\n\n\u2705 Free \u00b7 nothing to install \u00b7 no sign-up\n\n\ud83d\udc49 Open it here: " + APP + "\n\nHappy shopping! \ud83d\udcb8";
+  const wa = num => "https://wa.me/" + (num || "") + "?text=" + encodeURIComponent(MSG);
+  document.getElementById("waAny").href = wa("");
+  document.getElementById("waForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const raw = document.getElementById("waNum").value.trim();
+    let d = raw.replace(/[^0-9]/g, "");
+    if (!d){ document.getElementById("waHint").textContent = "Type a phone number first."; return; }
+    if (!raw.startsWith("+") && !raw.startsWith("00") && d.length <= 8) d = "230" + d;
+    d = d.replace(/^00/, "");
+    const a = document.createElement("a"); a.href = wa(d); a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove();
+  });
+  document.getElementById("mailForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const to = document.getElementById("mailTo").value.trim();
+    location.href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Ka-Ching! – pay less for your groceries") + "&body=" + encodeURIComponent(MSG);
+  });
+  const cm = document.getElementById("copyMsg");
+  cm.onclick = async () => { try { await navigator.clipboard.writeText(MSG); cm.textContent = "Message copied"; } catch(e){ cm.textContent = "Copy blocked here: select the text below"; const pre = document.createElement("pre"); pre.textContent = MSG; pre.style.whiteSpace = "pre-wrap"; cm.after(pre); } };
+  const b = document.getElementById("copy"), url = new URL("./", location.href).href;
+  b.onclick = async () => { try { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; } catch(e){ b.textContent = url; } };
+})();
+</script>
+
+</body></html>
