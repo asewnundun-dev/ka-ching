@@ -640,6 +640,20 @@ function parseList(){
     return {line, text: text.trim(), qty};
   });
 }
+/* regular (non-promo) shelf prices from the online shops, for list items no brochure has */
+let REG = null;
+function regFor(text){
+  if (!REG || !REG.items) return null;
+  const toks = norm(text).replace(/[()\/,]/g," ").split(/\s+/).filter(Boolean);
+  const size = toks.filter(t => SIZE_RE.test(t)).map(t => t.replace(",",".").replace(/lt$/,"l"));
+  const words = toks.filter(t => !SIZE_RE.test(t) && t.length > 1 && !STOP.includes(t) && !/^\d+$/.test(t));
+  if (!words.length) return null;
+  let hits = REG.items.filter(x => words.every(w => hasWord(x._n, w)));
+  if (size.length){ const sz = hits.filter(x => size.some(z => x._n.replace(/\s/g,"").includes(z))); if (sz.length) hits = sz; }
+  if (!hits.length) return null;
+  const best = hits.reduce((a, b) => b.price < a.price ? b : a);
+  return {...best, shopName: (REG.shops[best.shop] || {}).name || best.shop, others: hits.length - 1};
+}
 function addToList(i, btn){
   const p = P[i], ta = $("list"), name = `${p.n}${p.z ? " " + p.z : ""}`.replace(/\s*\((all|most) refs?[^)]*\)/i,"");
   ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + name; LIST_IS_EXAMPLE = false; saveList();
@@ -783,8 +797,10 @@ function buildPlan(){
   if (TRIP) rows.forEach(r => { const t = TRIP.picks.get(r); if (!t || r.chosen) return; if (t.i != null) r.pick = t.i; else if (r.hits.length){ r.pick = null; r.offRoute = t.shelf; } });
   const by = {}; let total = 0, saved = 0;
   rows.filter(r => r.pick != null).forEach(r => { const p = P[r.pick]; (by[p.s] = by[p.s] || []).push(r); total += p.p*r.qty; if (p.o) saved += (p.o-p.p)*r.qty; });
-  const missing = rows.filter(r => r.pick == null), order = Object.keys(by).sort((a,b) => by[b].length - by[a].length);
-  LAST = {rows, by, order, total, saved, missing, trip: TRIP};
+  const missing = rows.filter(r => r.pick == null); missing.forEach(r => { r.reg = r.offRoute ? null : regFor(r.text); });
+  const regTotal = missing.reduce((a, r) => a + (r.reg ? r.reg.price * r.qty : 0), 0), nReg = missing.filter(r => r.reg).length;
+  const order = Object.keys(by).sort((a,b) => by[b].length - by[a].length);
+  LAST = {rows, by, order, total, saved, missing, trip: TRIP, regTotal, nReg};
   let h = (TRIP ? tripCard(TRIP) : (!TRAVEL_ALL ? "" : !TRAVEL ? `<div class="trip"><div class="row" style="justify-content:space-between"><span><b>Smart trip</b> <span class="hint">Tell us where you live to add driving costs and get the cheapest trip.</span></span><button class="btn sm" data-pick-home>Set my town</button></div></div>` : `<div class="trip"><label class="chk"><input type="checkbox" id="cOn"> Include driving cost in the plan</label></div>`)) + `<div class="total"><div><div class="sub">Total for ${rows.length-missing.length} of ${rows.length} items</div><div class="big">${rs(total)}</div></div>
     <div class="sub">${order.length} shop${order.length!==1?"s":""} \u00b7 <span class="sv">you save ${rs(saved)}</span> vs normal prices</div>
     <div class="row"><button class="btn" id="addAll">Add all cheapest to cart</button><button class="btn ghost" id="pdf">Download PDF</button><button class="btn ghost" id="copy">Copy as text</button></div></div>`;
@@ -800,7 +816,7 @@ function buildPlan(){
       h += `</div>`; });
     h += `</div>`;
   });
-  if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3></div>${missing.map(r => `<div class="line-item"><span class="thumb blank" aria-hidden="true">?</span><div class="li-main"><div class="nm">${esc(r.line)}</div><div class="hint">${r.offRoute ? `On promo only at shops off your route. Buy it at one of your stops (\u2248 ${rs(r.offRoute)} at shelf price), or tap Compare in another plan.` : "No match in this month's brochures. Buy it wherever is handy, or try a shorter word."}</div></div><div class="li-price">${r.offRoute ? `<b>\u2248 ${rs(r.offRoute)}</b>` : ""}</div></div>`).join("")}</div>`;
+  if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3>${nReg ? `<span class="hint">${nReg} with a regular price from the online shops</span><span class="mono">\u2248 ${rs(regTotal)}</span>` : ""}</div>${missing.map(r => `<div class="line-item"><span class="thumb blank" aria-hidden="true">?</span><div class="li-main"><div class="nm">${esc(r.line)}</div><div class="hint">${r.offRoute ? `On promo only at shops off your route. Buy it at one of your stops (\u2248 ${rs(r.offRoute)} at shelf price), or tap Compare in another plan.` : r.reg ? `Not on promo anywhere. Regular price: <a href="${esc(r.reg.url)}" target="_blank" rel="noopener">${esc(r.reg.name)}</a> at ${esc(r.reg.shopName)}${r.qty > 1 ? ` (${r.qty} \u00d7 ${rs(r.reg.price)})` : ""}` : `No match in this month's brochures or the online shops. Buy it wherever is handy, or try a shorter word. <a href="https://www.winners.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">Check Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">TheShop.mu</a>`}</div></div><div class="li-price">${r.offRoute ? `<b>\u2248 ${rs(r.offRoute)}</b>` : r.reg ? `<b>\u2248 ${rs(r.reg.price * r.qty)}</b><s style="text-decoration:none">regular</s>` : ""}</div></div>`).join("")}</div>`;
   const cmp = STORES.filter(s => s.items).map(s => { let found = 0, sum = 0; rows.forEach(r => { const b = r.hits.find(i => P[i].s === s.slug); if (b != null){ found++; sum += P[b].p*r.qty; } }); return {s, found, sum}; }).sort((a,b) => b.found-a.found || a.sum-b.sum);
   h += `<div class="shop" style="--c:var(--ink)"><div class="shop-h"><h3>If you shop at only one store</h3><span class="hint">cheapest match per item there</span></div><div class="scroll"><table class="cmp"><thead><tr><th>Store</th><th>Items found</th><th></th><th class="n">Cost of those items</th></tr></thead><tbody>${cmp.map(c => `<tr><td><span class="store-tag" style="--c:${sc(c.s.slug)}">${esc(c.s.name)}</span></td><td class="mono">${c.found}/${rows.length}</td><td><div class="bar"><i style="width:${Math.round(c.found/rows.length*100)}%;--c:${sc(c.s.slug)}"></i></div></td><td class="n mono">${c.found?rs(c.sum):"\u2013"}</td></tr>`).join("")}</tbody></table></div></div>`;
   $("plan").innerHTML = h; hydrate($("plan"));
@@ -816,7 +832,7 @@ function planText(){
   let t = `Ka-Ching! shopping plan (${DATA.meta.generated})\n`;
   if (LAST.trip){ const b = LAST.trip.best; t += `Trip: Home -> ${b.order.map(s => STORE[s].name).join(" -> ")} -> Home, ${b.km.toFixed(1)} km, fuel ${rs(b.fuel)}\n`; }
   LAST.order.forEach(s => { t += `\n${STORE[s].name.toUpperCase()}\n`; LAST.by[s].forEach(r => { const p = P[r.pick]; t += `- ${r.qty>1?r.qty+" x ":""}${p.n} ${p.z||""}: ${rs(p.p*r.qty)}\n`; }); });
-  if (LAST.missing.length) t += `\nNOT ON PROMO\n` + LAST.missing.map(r => "- " + r.line).join("\n") + "\n";
+  if (LAST.missing.length) t += `\nNOT ON PROMO\n` + LAST.missing.map(r => "- " + r.line + (r.reg ? `: regular price about ${rs(r.reg.price * r.qty)} (${r.reg.name}, ${r.reg.shopName})` : "")).join("\n") + "\n";
   return t + `\nTotal: ${rs(LAST.total)} (you save ${rs(LAST.saved)})\n`;
 }
 async function copyPlan(){ try { await navigator.clipboard.writeText(planText()); toast("Plan copied"); } catch(e){ toast("Copy is blocked here"); } }
@@ -834,7 +850,7 @@ function planModel(){
   if (!LAST) return null;
   return {title:"Ka-Ching! shopping plan", file:"plan", total: LAST.total, saved: LAST.saved, order: LAST.order,
     by: Object.fromEntries(LAST.order.map(s => [s, LAST.by[s].map(r => ({i: r.pick, qty: r.qty, note: "Your list: " + r.line}))])),
-    missing: LAST.missing.map(r => r.line), trip: LAST.trip ? LAST.trip.best : null};
+    missing: LAST.missing.map(r => r.line + (r.reg ? `  -  regular price about ${rs(r.reg.price * r.qty)} at ${r.reg.shopName}` : "")), trip: LAST.trip ? LAST.trip.best : null};
 }
 async function makePdf(M0, btn){
   if (!M0) return;
@@ -1347,6 +1363,7 @@ async function boot(){
   let saved = null; try { saved = localStorage.getItem(LKEY); } catch(e){}
   $("list").value = saved ?? EXAMPLE;
   if (saved == null){ LIST_IS_EXAMPLE = true; $("listHint").textContent = "This is an example list. Replace it with yours or upload a .txt file."; }
+  try { const rg = await fetch("regular.json"); if (rg.ok){ REG = await rg.json(); REG.items.forEach(x => x._n = norm(x.name + " " + x.q)); } } catch(e){ REG = null; }
   try { const tr = await fetch("travel.json"); if (tr.ok){ const t = await tr.json(); TRAVEL_ALL = t && t.homes && Object.keys(t.hb || {}).length ? t : null; } } catch(e){ TRAVEL_ALL = null; }
   try { DATA = await (await fetch("products.json")).json(); }
   catch(e){ document.querySelector("main").innerHTML = `<div class="empty">The price list did not load. Reload the page to try again.</div>`; return; }
