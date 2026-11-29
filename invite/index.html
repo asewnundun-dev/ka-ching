@@ -106,7 +106,7 @@ footer{color:var(--muted);font-size:13px;padding-bottom:36px}
       <p>Every month, Ka-Ching! reads the promo brochures of the big supermarkets and tells you where each item is cheapest.</p>
       <div class="stores" aria-label="Supermarkets included">
         <span style="--c:#e63946"><i></i>Dream Price</span><span style="--c:#3b82f6"><i></i>Super U</span><span style="--c:#f08a24"><i></i>Intermart</span>
-        <span style="--c:#16a34a"><i></i>Lolo</span><span style="--c:#d946ef"><i></i>KingSavers</span><span style="--c:#14b8a6"><i></i>GSR</span><span style="--c:#a855f7"><i></i>WAY</span>
+        <span style="--c:#16a34a"><i></i>Lolo</span><span style="--c:#d946ef"><i></i>KingSavers</span><span style="--c:#14b8a6"><i></i>GSR</span><span style="--c:#a855f7"><i></i>WAY</span><span style="--c:#ca8a04"><i></i>Winners</span>
       </div>
       <a class="cta" href="../" target="_blank" rel="noopener">Open Ka-Ching! &rarr;</a>
     </div>
@@ -188,7 +188,7 @@ footer{color:var(--muted);font-size:13px;padding-bottom:36px}
   document.getElementById("cf").innerHTML = h;
   const INVITE = new URL("./", location.href).href;
   const APP = new URL("../", location.href).href;
-  const MSG = "\ud83d\uded2 *Ka-Ching!* \u2013 pay less for your groceries\n\nHi! I found an easy way to save on the monthly shopping. Ka-Ching! checks every supermarket promo in Mauritius and shows you where each item is cheapest.\n\n\u2b50 Top 20 deals of the month, with photos\n\ud83d\udd0e Search any product and see who sells it cheapest\n\ud83d\udcdd Paste your shopping list and get a plan: what to buy, and where\n\ud83d\uded2 A cart that tells you what you'll pay at the till\n\ud83d\udcc4 Download your plan as a PDF\n\ud83d\udcd6 Flip through all the brochures in one place\n\ud83d\udcc8 See how prices change month after month\n\nDream Price, Super U, Intermart, Lolo, KingSavers, GSR and WAY, updated every month.\n\n\u2705 Free \u00b7 nothing to install \u00b7 no sign-up\n\n\ud83d\udc49 Open it here: " + APP + "\n\nHappy shopping! \ud83d\udcb8";
+  const MSG = "\ud83d\uded2 *Ka-Ching!* \u2013 pay less for your groceries\n\nHi! I found an easy way to save on the monthly shopping. Ka-Ching! checks every supermarket promo in Mauritius and shows you where each item is cheapest.\n\n\u2b50 Top 20 deals of the month, with photos\n\ud83d\udd0e Search any product and see who sells it cheapest\n\ud83d\udcdd Paste your shopping list and get a plan: what to buy, and where\n\ud83d\uded2 A cart that tells you what you'll pay at the till\n\ud83d\udcc4 Download your plan as a PDF\n\ud83d\udcd6 Flip through all the brochures in one place\n\ud83d\udcc8 See how prices change month after month\n\nDream Price, Super U, Intermart, Lolo, KingSavers, GSR, WAY and Winners, updated every month.\n\n\u2705 Free \u00b7 nothing to install \u00b7 no sign-up\n\n\ud83d\udc49 Open it here: " + APP + "\n\nHappy shopping! \ud83d\udcb8";
   const wa = num => "https://wa.me/" + (num || "") + "?text=" + encodeURIComponent(MSG);
   document.getElementById("waAny").href = wa("");
   document.getElementById("waForm").addEventListener("submit", e => {

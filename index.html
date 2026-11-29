@@ -14,7 +14,7 @@
   --band:#14213d; --band-ink:#ffffff; --accent:#ff5a36; --accent-ink:#ffffff;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#0a8f5a; --warn:#c0392b;
   --s-dream-price:#e63946; --s-gsr:#0f9d8f; --s-intermart:#f08a24; --s-super-u:#1d4ed8;
-  --s-way:#8b5cf6; --s-kingsavers:#c026d3; --s-lolo:#16a34a; --s-family-supermarket:#94a3b8;
+  --s-way:#8b5cf6; --s-kingsavers:#c026d3; --s-lolo:#16a34a; --s-winners:#a16207; --s-family-supermarket:#94a3b8;
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -25,13 +25,13 @@
   --band:#0a0f1d; --band-ink:#ffffff; --accent:#ff7a5c; --accent-ink:#1a0600;
   --sticker:#ffd25e; --sticker-ink:#2b1d00; --save:#3ddc97; --warn:#ff8a80;
   --s-dream-price:#f05561; --s-gsr:#0d9488; --s-intermart:#d97706; --s-super-u:#3b82f6;
-  --s-way:#a855f7; --s-kingsavers:#ec4899; --s-lolo:#16a34a; --s-family-supermarket:#64748b; color-scheme:dark}}
+  --s-way:#a855f7; --s-kingsavers:#ec4899; --s-lolo:#16a34a; --s-winners:#d4a017; --s-family-supermarket:#64748b; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1424; --paper:#161e33; --ink:#e8ecf6; --muted:#9aa4bd; --line:#263152; --soft:#1c2640;
   --band:#0a0f1d; --band-ink:#ffffff; --accent:#ff7a5c; --accent-ink:#1a0600;
   --sticker:#ffd25e; --sticker-ink:#2b1d00; --save:#3ddc97; --warn:#ff8a80;
   --s-dream-price:#f05561; --s-gsr:#0d9488; --s-intermart:#d97706; --s-super-u:#3b82f6;
-  --s-way:#a855f7; --s-kingsavers:#ec4899; --s-lolo:#16a34a; --s-family-supermarket:#64748b; color-scheme:dark}
+  --s-way:#a855f7; --s-kingsavers:#ec4899; --s-lolo:#16a34a; --s-winners:#d4a017; --s-family-supermarket:#64748b; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
@@ -453,6 +453,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const rs = n => "Rs " + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2019']/g,"'");
 const sc = slug => `var(--s-${slug})`;
+const zt = p => [p.z, p.nt].filter(Boolean).join(" \u00b7 ");
 /* ---------- promo dates ---------- */
 const DAY = 864e5, MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
@@ -540,7 +541,7 @@ function storeChips(el, active, onPick, withAll = true, onlyLive = true){
 function lightbox(i){
   const p = P[i], lb = $("lb");
   lb.innerHTML = `<div class="lb-card" role="dialog" aria-modal="true" aria-label="${esc(p.n)}"><img alt="" id="lbImg"><div class="body">
-    <span class="store-tag" style="--c:${sc(p.s)}">${esc(STORE[p.s].name)}</span><b>${esc(p.n)}</b><span class="hint">${esc(p.z||"")}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}</span>
+    <span class="store-tag" style="--c:${sc(p.s)}">${esc(STORE[p.s].name)}</span><b>${esc(p.n)}</b><span class="hint">${esc(zt(p))}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}</span>
     <div class="priceline"><b>${rs(p.p)}</b>${p.o?`<s>${rs(p.o)}</s><span class="saving">save ${rs(p.o-p.p)}</span>`:""}</div>
     <div class="row"><button class="btn sm" data-cart="${i}">${cartBtnLabel(i)}</button><button class="btn line sm" data-add="${i}">+ List</button>${p.pg?`<button class="btn line sm" data-open="${p.s}:${p.pg}">See brochure page ${p.pg}</button>`:""}<button class="btn ghost sm" data-close>Close</button></div></div></div>`;
   lb.hidden = false;
@@ -591,9 +592,9 @@ function renderDeals(){
     : "Groceries only · biggest discounts first";
   $("deals").innerHTML = pick.length ? pick.map((i,k) => { const p = P[i], pct = Math.round((p.o-p.p)/p.o*100), w = why.get(i); return `
     <article class="deal" style="--c:${sc(p.s)}">
-      ${p.ph ? `<button class="ph" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}"><img data-crop="${i}" data-size="640" alt=""></button>` : `<div class="ph ph-blank" aria-hidden="true"><span class="pb-n">${esc(p.n)}</span><span class="pb-z">${esc(p.z||"")}</span><span class="pb-s">No photo \u00b7 see page ${p.pg||""}</span></div>`}
+      ${p.ph ? `<button class="ph" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}"><img data-crop="${i}" data-size="640" alt=""></button>` : `<div class="ph ph-blank" aria-hidden="true"><span class="pb-n">${esc(p.n)}</span><span class="pb-z">${esc(zt(p))}</span><span class="pb-s">No photo \u00b7 see page ${p.pg||""}</span></div>`}
       <span class="rank">#${k+1}</span><span class="off">${pct}%<small>OFF</small></span>
-      <div class="body">${w ? `<span class="foryou" title="${esc(w.why)}">For “${esc(w.term.length > 26 ? w.term.slice(0,25) + "…" : w.term)}”</span>` : ""}<span class="store-tag">${esc(STORE[p.s].name)}</span><span class="nm">${esc(p.n)}</span><span class="sz">${esc(p.z||"")}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""}</span>
+      <div class="body">${w ? `<span class="foryou" title="${esc(w.why)}">For “${esc(w.term.length > 26 ? w.term.slice(0,25) + "…" : w.term)}”</span>` : ""}<span class="store-tag">${esc(STORE[p.s].name)}</span><span class="nm">${esc(p.n)}</span><span class="sz">${esc(zt(p))}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""}</span>
         <div class="priceline"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="saving">You save ${rs(p.o-p.p)}</span><span class="ends ${endsCls(p.s)}">${esc(endsText(p.s))}</span>
         <div class="acts"><button class="btn sm${inCart(i)?" incart":""}" data-cart="${i}"${w ? ` data-src="${esc(w.term)}"` : ""}>${cartBtnLabel(i)}</button>${p.pg?`<button class="btn line sm" data-open="${p.s}:${p.pg}">Page ${p.pg}</button>`:""}</div></div>
     </article>`; }).join("") : `<div class="empty">No discounts in this store's current brochure.</div>`;
@@ -771,7 +772,7 @@ function buildPlan(){
     const tb = TRAVEL && TRAVEL.branch && TRAVEL.branch[s], tk = TRAVEL ? TRAVEL.nodes.indexOf(s) : -1;
     h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>Buy at ${esc(STORE[s].name)}</h3><span class="hint">${tb ? `${esc(tb.name)} \u00b7 ${TRAVEL.km[0][tk].toFixed(1)} km \u00b7 ` : ""}<span class="ends ${endsCls(s)}">${esc(endsText(s))}</span></span><span class="mono">${rs(sub)}</span></div>`;
     by[s].forEach(r => { const p = P[r.pick];
-      h += `<div class="line-item">${photoHTML(r.pick)}<div class="li-main"><div class="q">${esc(r.line)}</div><div class="nm">${r.qty>1?`${r.qty} \u00d7 `:""}${esc(p.n)}</div><div class="hint">${esc(p.z||"")}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}${p.pg?` \u00b7 <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>`:""}</div></div>
+      h += `<div class="line-item">${photoHTML(r.pick)}<div class="li-main"><div class="q">${esc(r.line)}</div><div class="nm">${r.qty>1?`${r.qty} \u00d7 `:""}${esc(p.n)}</div><div class="hint">${esc(zt(p))}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}${p.pg?` \u00b7 <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>`:""}</div></div>
         <div class="li-price"><b>${rs(p.p*r.qty)}</b>${p.o?`<s>${rs(p.o*r.qty)}</s>`:""}</div>`;
       h += `<div class="li-acts"><button class="btn sm${inCart(r.pick)?" incart":""}" data-cart="${r.pick}" data-q="${r.qty}" data-src="${esc(r.text)}">${cartBtnLabel(r.pick)}</button></div>`;
       if (r.hits.length > 1) h += `<details class="more"><summary>Compare ${Math.min(r.hits.length,6)-1} other option${Math.min(r.hits.length,6)>2?"s":""}</summary><div class="alts" aria-label="Other matches">${r.hits.slice(0,6).map(i => { const a = P[i]; return `<button class="alt" style="--c:${sc(a.s)}" data-key="${esc(r.key)}" data-i="${i}" aria-pressed="${i===r.pick}"><i>${esc(STORE[a.s].name)}</i> ${esc(a.n.slice(0,34))}${a.n.length>34?"\u2026":""} ${esc(a.z||"")} \u00b7 <span class="mono">${rs(a.p)}</span></button>`; }).join("")}</div></details>`;
@@ -806,7 +807,7 @@ function loadJsPdf(){
   if (!jspdfP) jspdfP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = () => res(window.jspdf); s.onerror = rej; document.head.append(s); });
   return jspdfP;
 }
-const HEX = {"dream-price":[230,57,70],"gsr":[15,157,143],"intermart":[240,138,36],"super-u":[29,78,216],"way":[139,92,246],"kingsavers":[192,38,211],"lolo":[22,163,74]};
+const HEX = {"dream-price":[230,57,70],"gsr":[15,157,143],"intermart":[240,138,36],"super-u":[29,78,216],"way":[139,92,246],"kingsavers":[192,38,211],"lolo":[22,163,74],"winners":[161,98,7]};
 const ascii = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/[^\x20-\x7e]/g,"");
 function planModel(){
   if (!LAST) return null;
@@ -917,7 +918,7 @@ function renderCart(){
     h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>${esc(STORE[s]?.name || s)}</h3><span class="hint ends ${STORE[s] ? endsCls(s) : ""}">${STORE[s] ? esc(endsText(s)) : ""}</span><span class="mono">${rs(sub)}</span></div>`;
     list.forEach(({c, i, p}) => {
       h += `<div class="cart-item">${i != null ? photoHTML(i) : `<span class="thumb blank" style="--c:${sc(s)}">?</span>`}
-        <div class="li-main"><div class="nm">${esc(p.n)}</div><div class="hint">${esc(p.z||"")}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""} · ${rs(p.p)} each${i != null && p.pg ? ` · <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>` : ""}</div>
+        <div class="li-main"><div class="nm">${esc(p.n)}</div><div class="hint">${esc(zt(p))}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""} · ${rs(p.p)} each${i != null && p.pg ? ` · <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>` : ""}</div>
           ${i == null ? `<div class="stale">No longer in the current brochure: price may have changed</div>` : ""}</div>
         <div class="li-price"><b>${rs(p.p * c.qty)}</b>${p.o ? `<s>${rs(p.o * c.qty)}</s>` : ""}</div>
         <div class="ctl"><span class="qty"><button data-q="-1" data-k="${esc(c.k)}" aria-label="One less">−</button><span aria-live="polite">${c.qty}</span><button data-q="1" data-k="${esc(c.k)}" aria-label="One more">+</button></span>
@@ -1051,7 +1052,7 @@ function renderSearch(){
   out.innerHTML = `<p class="hint">${hits.length} match${hits.length>1?"es":""}${hits.length>40?" \u00b7 showing the 40 cheapest":""}</p>` + hits.slice(0,40).map((i,k) => { const p = P[i]; return `
     <div class="res${k===0?" top":""}" style="--c:${sc(p.s)}">${photoHTML(i)}
       <div class="li-main">${k===0?`<span class="best">Cheapest</span>`:""}<span class="store-tag">${esc(STORE[p.s].name)}</span><div class="nm">${esc(p.n)}</div>
-        <div class="hint">${esc(p.z||"")}${p.u!=null?` \u00b7 <span class="unit">${rs(p.u)}/${p.ub}</span>`:""}${p.o?` \u00b7 <span class="saving">save ${rs(p.o-p.p)}</span>`:""}</div></div>
+        <div class="hint">${esc(zt(p))}${p.u!=null?` \u00b7 <span class="unit">${rs(p.u)}/${p.ub}</span>`:""}${p.o?` \u00b7 <span class="saving">save ${rs(p.o-p.p)}</span>`:""}</div></div>
       <div class="li-price"><b>${rs(p.p)}</b>${p.o?`<s>${rs(p.o)}</s>`:""}<button class="btn sm${inCart(i)?" incart":""}" data-cart="${i}" style="margin-top:4px">${cartBtnLabel(i)}</button></div></div>`; }).join("");
   hydrate(out);
 }
