@@ -274,6 +274,12 @@ footer .wrap{display:grid;gap:12px}
 @media (max-width:640px){.hero-r{justify-items:start;width:100%}}
 .picker{max-width:480px}
 .picker h2{font-size:24px}
+.sp-list{display:grid;gap:6px;max-height:min(46vh,380px);overflow:auto}
+.sp{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;gap:0 8px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:8px 10px;cursor:pointer}
+.sp input{grid-row:1/3;width:20px;height:20px}
+.sp .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.sp .hint{grid-column:2/4;font-size:12px}
+.only-note{background:color-mix(in srgb,var(--sticker) 25%,var(--paper));border:1px solid color-mix(in srgb,var(--sticker) 60%,var(--line));border-radius:12px;padding:8px 12px;font-size:13.5px}
 .picker input{width:100%;font:16px var(--body);padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .picker input:focus{border-color:var(--accent);outline:none}
 .pk-list{display:grid;gap:6px;max-height:min(46vh,380px);overflow:auto;padding-right:2px}
@@ -373,7 +379,7 @@ main{padding-bottom:90px}
       <div class="brand"><div class="coin" aria-hidden="true">Rs</div><h1>Ka-<b>Ching!</b></h1></div>
       <p>Every supermarket promo in Mauritius, side by side. Find the best deals, plan your monthly shop, and see exactly where to buy each item.</p>
     </div>
-    <div class="hero-r"><div class="stats" id="stats"></div><button class="homechip" id="homeChip" data-pick-home hidden></button></div>
+    <div class="hero-r"><div class="stats" id="stats"></div><div class="row" style="gap:6px;justify-content:flex-end"><button class="homechip" id="storesChip" data-pick-stores>All supermarkets</button><button class="homechip" id="homeChip" data-pick-home hidden></button></div></div>
   </div>
 </header>
 
@@ -401,6 +407,7 @@ main{padding-bottom:90px}
         <button class="chip" data-sort="cheap" aria-pressed="false">Lowest price</button>
       </div>
     </div>
+    <div class="only-note" data-only hidden></div>
     <div class="chips" id="dealStores"></div>
     <div class="deals" id="deals"></div>
   </section>
@@ -419,6 +426,7 @@ main{padding-bottom:90px}
           <button class="btn line" id="clear">Clear</button>
         </div>
         <p class="hint" id="listHint"></p>
+        <div class="only-note" data-only hidden></div>
         <div id="regulars" class="view" style="gap:8px;border-top:1px solid var(--line);padding-top:12px"></div>
       </div>
       <div class="view" id="plan"></div>
@@ -428,6 +436,7 @@ main{padding-bottom:90px}
   <section class="view" id="v-search" hidden>
     <div class="head"><div><div class="label">English or French · sorted by price per kg or litre</div><h2>Who sells it cheapest?</h2></div></div>
     <div class="search"><input type="search" id="q" placeholder="Try: sunflower oil, lait en poudre 1kg, basmati 5kg, chicken franks" autocomplete="off" aria-label="Search a product"></div>
+    <div class="only-note" data-only hidden></div>
     <div class="chips" id="searchStores"></div>
     <div class="results" id="results"></div>
   </section>
@@ -579,6 +588,7 @@ function search(q, only){
   let hits = [];
   P.forEach((p,i) => {
     if (only && p.s !== only) return;
+    if (!ON.has(p.s)) return;
     if (!words.every(w => hasWord(p._a, w))) return;
     if (size.length && !size.some(s => p._z.includes(s))) return;
     hits.push({i, rel: words.filter(w => hasWord(p._n, w)).length});
@@ -632,7 +642,7 @@ function dealTerms(){
 function renderDeals(){
   storeChips($("dealStores"), dealStore, s => { dealStore = s; renderDeals(); });
   const score = i => { const p = P[i]; return dealSort === "pct" ? (p.o-p.p)/p.o : dealSort === "rs" ? p.o-p.p : -p.p; };
-  const ok = i => { const p = P[i]; return p.o && p.o > p.p && (!dealStore || p.s === dealStore); };
+  const ok = i => { const p = P[i]; return ON.has(p.s) && p.o && p.o > p.p && (!dealStore || p.s === dealStore); };
   const terms = dealTerms(), personal = dealMode === "you" && terms.length > 0;
   $("modeChips").querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === (personal ? "you" : "all")));
   const why = new Map(), pick = [], seen = new Set();
@@ -719,6 +729,49 @@ function travelFor(id){
   const branch = {}; chains.forEach(c => { const b = A.branches[hb[c][0]]; branch[c] = {name: b.name, address: b.address}; });
   return {home: {label: A.homes[id].label, id}, nodes, km, min, branch, source: A.source};
 }
+/* ---------- which supermarkets to compare (e.g. only the 2 near where you are travelling) ---------- */
+const ONKEY = "kc-stores";
+let ON = new Set();
+function onLoad(){ let v = null; try { v = JSON.parse(localStorage.getItem(ONKEY) || "null"); } catch(e){}
+  const live = STORES.filter(st => st.items).map(st => st.slug);
+  ON = new Set(Array.isArray(v) && v.some(x => live.includes(x)) ? v.filter(x => live.includes(x)) : live); }
+function onSave(){ try { localStorage.setItem(ONKEY, JSON.stringify([...ON])); } catch(e){} }
+function onLabel(){ const n = STORES.filter(st => st.items).length; return ON.size >= n ? "All supermarkets" : ON.size === 1 ? `Only ${STORE[[...ON][0]].name}` : `${ON.size} of ${n} supermarkets`; }
+function onApply(silent){
+  onSave(); const all = ON.size >= STORES.filter(st => st.items).length;
+  $("storesChip").textContent = "\u2611 " + onLabel();
+  document.querySelectorAll("[data-only]").forEach(el => { el.hidden = all;
+    el.innerHTML = all ? "" : `Comparing only <b>${[...ON].map(x => esc(STORE[x].name)).join(", ")}</b>. <button class="linkbtn" data-pick-stores>Change</button> <button class="linkbtn" data-stores-all>Use all</button>`; });
+  if (!silent){ if (view === "deals") renderDeals(); if (view === "search") renderSearch(); if (view === "list" && LAST) buildPlan(); if (view === "cart") renderCart(); toast(all ? "Comparing all supermarkets" : "Comparing " + onLabel().toLowerCase()); }
+}
+function storesPicker(){
+  const live = STORES.filter(st => st.items), lb = $("lb"), A = TRAVEL_ALL, near = HOME && A && A.hb && A.hb[HOME] ? Object.entries(A.hb[HOME]).filter(([c]) => STORE[c] && STORE[c].items).sort((a, b) => a[1][1] - b[1][1]) : [];
+  if (near.length) live.sort((a, b) => { const da = near.find(([c]) => c === a.slug), db_ = near.find(([c]) => c === b.slug); return (da ? da[1][1] : 999) - (db_ ? db_[1][1] : 999); });
+  const draw = () => {
+    lb.innerHTML = `<div class="lb-card picker" role="dialog" aria-modal="true" aria-labelledby="spT"><div class="body">
+      <div class="label">Compare prices at</div><h2 id="spT">Which supermarkets?</h2>
+      <p class="hint">Pick the shops you can get to, for example the two near where you are staying. Deals, search, your plan and the cart only use these.</p>
+      ${near.length ? `<div class="row">${[2, 3].map(k => `<button class="chip" data-near="${k}">The ${k} nearest to ${esc(A.homes[HOME].label)}</button>`).join("")}</div>` : `<p class="hint">Tip: set your town (\u2302 button at the top) to pick the nearest ones in one tap.</p>`}
+      <div class="sp-list">${live.map(st => { const d = near.find(([c]) => c === st.slug);
+        return `<label class="sp" style="--c:${sc(st.slug)}"><input type="checkbox" value="${st.slug}" ${ON.has(st.slug) ? "checked" : ""}><span class="dot"></span><b>${esc(st.name)}</b><span class="hint">${d ? `${d[1][1].toFixed(1)} km \u00b7 ${esc(A.branches[d[1][0]].name)}` : esc(endsText(st.slug))}</span></label>`; }).join("")}</div>
+      <div class="row" style="justify-content:space-between"><button class="btn line sm" data-all>Select all</button><button class="btn" data-done>Done</button></div></div></div>`;
+    lb.hidden = false;
+  };
+  draw();
+  lb.onclick = e => {
+    const nb = e.target.closest("[data-near]"); if (nb){ ON = new Set(near.slice(0, +nb.dataset.near).map(([c]) => c)); draw(); return; }
+    if (e.target.closest("[data-all]")){ ON = new Set(live.map(st => st.slug)); draw(); return; }
+    const cb = e.target.closest(".sp input"); if (cb){ cb.checked ? ON.add(cb.value) : ON.delete(cb.value); return; }
+    if (e.target.closest("[data-done]") || e.target.id === "lb"){
+      if (!ON.size){ toast("Pick at least one supermarket"); return; }
+      lb.hidden = true; lb.onclick = null; onApply();
+    }
+  };
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-pick-stores]")){ storesPicker(); return; }
+  if (e.target.closest("[data-stores-all]")){ ON = new Set(STORES.filter(st => st.items).map(st => st.slug)); onApply(); }
+});
 function setHome(id, silent){
   HOME = id; TRAVEL = travelFor(id);
   try { localStorage.setItem(HOMEKEY, id); } catch(e){}
@@ -859,7 +912,7 @@ function buildPlan(){
     h += `</div>`;
   });
   if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3>${nReg ? `<span class="hint">${nReg} with a regular price from the online shops</span><span class="mono">\u2248 ${rs(regTotal)}</span>` : ""}</div>${missing.map(r => `<div class="line-item"><span class="thumb blank" aria-hidden="true">?</span><div class="li-main"><div class="nm">${esc(r.line)}</div><div class="hint">${r.offRoute ? `On promo only at shops off your route. Buy it at one of your stops (\u2248 ${rs(r.offRoute)} at shelf price), or tap Compare in another plan.` : r.reg ? `Not on promo anywhere. Regular price: <a href="${esc(r.reg.url)}" target="_blank" rel="noopener">${esc(r.reg.name)}</a> at ${esc(r.reg.shopName)}${r.qty > 1 ? ` (${r.qty} \u00d7 ${rs(r.reg.price)})` : ""}` : `No match in this month's brochures or the online shops. Buy it wherever is handy, or try a shorter word. <a href="https://www.winners.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">Check Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">TheShop.mu</a>`}</div></div><div class="li-price">${r.offRoute ? `<b>\u2248 ${rs(r.offRoute)}</b>` : r.reg ? `<b>\u2248 ${rs(r.reg.price * r.qty)}</b><s style="text-decoration:none">regular</s>` : ""}</div></div>`).join("")}</div>`;
-  const cmp = STORES.filter(s => s.items).map(s => { let found = 0, sum = 0; rows.forEach(r => { const b = r.hits.find(i => P[i].s === s.slug); if (b != null){ found++; sum += P[b].p*r.qty; } }); return {s, found, sum}; }).sort((a,b) => b.found-a.found || a.sum-b.sum);
+  const cmp = STORES.filter(s => s.items && ON.has(s.slug)).map(s => { let found = 0, sum = 0; rows.forEach(r => { const b = r.hits.find(i => P[i].s === s.slug); if (b != null){ found++; sum += P[b].p*r.qty; } }); return {s, found, sum}; }).sort((a,b) => b.found-a.found || a.sum-b.sum);
   h += `<div class="shop" style="--c:var(--ink)"><div class="shop-h"><h3>If you shop at only one store</h3><span class="hint">cheapest match per item there</span></div><div class="scroll"><table class="cmp"><thead><tr><th>Store</th><th>Items found</th><th></th><th class="n">Cost of those items</th></tr></thead><tbody>${cmp.map(c => `<tr><td><span class="store-tag" style="--c:${sc(c.s.slug)}">${esc(c.s.name)}</span></td><td class="mono">${c.found}/${rows.length}</td><td><div class="bar"><i style="width:${Math.round(c.found/rows.length*100)}%;--c:${sc(c.s.slug)}"></i></div></td><td class="n mono">${c.found?rs(c.sum):"\u2013"}</td></tr>`).join("")}</tbody></table></div></div>`;
   $("plan").innerHTML = h; hydrate($("plan"));
   $("pdf").onclick = () => makePdf(planModel(), $("pdf")); $("copy").onclick = copyPlan; bindCar();
@@ -1512,7 +1565,7 @@ async function boot(){
   try { const tr = await fetch("travel.json"); if (tr.ok){ const t = await tr.json(); TRAVEL_ALL = t && t.homes && Object.keys(t.hb || {}).length ? t : null; } } catch(e){ TRAVEL_ALL = null; }
   try { DATA = await (await fetch("products.json")).json(); }
   catch(e){ document.querySelector("main").innerHTML = `<div class="empty">The price list did not load. Reload the page to try again.</div>`; return; }
-  P = DATA.products; STORES = DATA.meta.stores; STORES.forEach(s => STORE[s.slug] = s); prep();
+  P = DATA.products; STORES = DATA.meta.stores; STORES.forEach(s => STORE[s.slug] = s); prep(); onLoad(); onApply(true);
   const live = STORES.filter(s => s.items), deals = P.filter(p => p.o).length;
   $("stats").innerHTML = `<div class="stat"><b>${P.length.toLocaleString()}</b><span>prices</span></div><div class="stat"><b>${live.length}</b><span>stores</span></div><div class="stat"><b>${deals.toLocaleString()}</b><span>on promo</span></div><div class="stat"><b>${esc(fdate(pdate(DATA.meta.generated)))}</b><span>updated</span></div>`;
   saveList();
