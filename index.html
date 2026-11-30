@@ -960,7 +960,9 @@ function onApply(silent){
   $("storesChip").textContent = "\u2611 " + onLabel();
   document.querySelectorAll("[data-only]").forEach(el => { el.hidden = all;
     el.innerHTML = all ? "" : `Comparing only <b>${[...ON].map(x => esc(STORE[x].name)).join(", ")}</b>. <button class="linkbtn" data-pick-stores>Change</button> <button class="linkbtn" data-stores-all>Use all</button>`; });
-  if (!silent){ if (view === "deals") renderDeals(); if (view === "search") renderSearch(); if (view === "list" && LAST) buildPlan(); if (view === "cart") renderCart(); if (view === "aisles") renderAisles(); toast(all ? "Comparing all supermarkets" : "Comparing " + onLabel().toLowerCase()); }
+  if (!silent){ const cm = all ? {moved: 0, missing: 0} : cartToChosen();
+    if (cm.moved || cm.missing) setTimeout(() => toast(`${cm.moved ? `Cart: ${cm.moved} item${cm.moved !== 1 ? "s" : ""} moved to your chosen shops, with their prices` : ""}${cm.moved && cm.missing ? " \u00b7 " : ""}${cm.missing ? `${cm.missing} not sold there, kept as they are` : ""}`), 2300);
+    if (view === "deals") renderDeals(); if (view === "search") renderSearch(); if (view === "list" && LAST) buildPlan(); if (view === "cart") renderCart(); if (view === "aisles") renderAisles(); toast(all ? "Comparing all supermarkets" : "Comparing " + onLabel().toLowerCase()); }
 }
 function storesPicker(){
   const live = STORES.filter(st => st.items), lb = $("lb"), A = TRAVEL_ALL, near = HOME && A && A.hb && A.hb[HOME] ? Object.entries(A.hb[HOME]).filter(([c]) => STORE[c] && STORE[c].items).sort((a, b) => a[1][1] - b[1][1]) : [];
@@ -1278,6 +1280,35 @@ function cheaperAlt(i){
   }
   return best;
 }
+/* the same product at one of the chosen supermarkets (cheapest), or null */
+function sameIn(i, allowed){
+  const p = P[i], ok = j => j !== i && allowed.has(P[j].s);
+  if (p.g){ const g = P.map((q, j) => j).filter(j => P[j].g === p.g && ok(j)).sort((a, b) => P[a].p - P[b].p); if (g.length) return g[0]; }
+  const brand = (p._n.match(/[a-z][a-z0-9'&-]{2,}/) || [""])[0]; if (!brand) return null;
+  const sig = [...new Set(p._n.replace(/\(.*?\)/g, " ").replace(/[\/,&+-]/g, " ").split(/\s+/)
+    .filter(w => w.length > 2 && /^[a-z']+$/.test(w) && !STOP.includes(w) && !/^(refs?|all|the|and|with|pack|assorted)$/.test(w)))];
+  if (sig.length < 2) return null;
+  const need = Math.max(2, Math.ceil(sig.length * 0.6)), sz = x => norm(x.z || "").replace(/\s/g, "");
+  const ON0 = ON; ON = new Set([...allowed, p.s]);            // search() follows the chosen shops: widen it for this look-up
+  let hits; try { hits = search(sig.slice(0, 3).join(" ")); } finally { ON = ON0; }
+  let best = null;
+  for (const j of hits){ const q = P[j];
+    if (!ok(j) || !q._n.startsWith(brand) || /\b(except|sauf)\b/.test(q._n)) continue;
+    if (sig.filter(w => hasWord(q._n, w)).length < need) continue;
+    if (!(p.z && q.z && sz(p) === sz(q))) continue;                 // same pack size only
+    if (best == null || q.p < P[best].p) best = j;
+  }
+  return best;
+}
+/* after choosing supermarkets: move cart items to the same product at a chosen shop */
+function cartToChosen(){
+  let moved = 0, missing = 0;
+  [...CART].forEach(c => { const i = cartIdx(c); if (i == null || ON.has(P[i].s)) return;
+    const j = sameIn(i, ON); if (j == null){ missing++; return; }
+    const qty = c.qty, src = c.src; CART = CART.filter(x => x !== c); cartAdd(j, qty, true, src); moved++; });
+  if (moved) cartChanged();
+  return {moved, missing};
+}
 function cartBtnLabel(i){ const q = inCart(i); return q ? `✓ In cart · ${q}` : "+ Add to cart"; }
 function cartAdd(i, qty = 1, silent, src){
   const p = P[i], k = pkey(p); let c = CART.find(x => x.k === k);
@@ -1324,6 +1355,7 @@ function renderCart(){
       h += `<div class="cart-item">${i != null ? photoHTML(i) : `<span class="thumb blank" style="--c:${sc(s)}">?</span>`}
         <div class="li-main"><div class="nm">${esc(p.n)}</div><div class="hint">${esc(zt(p))}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""} · ${rs(p.p)} each${i != null && p.pg ? ` · <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>` : ""}</div>
           ${i == null ? `<div class="stale">No longer in the current brochure: price may have changed</div>` : ""}
+          ${i != null && !ON.has(p.s) ? `<div class="stale">Not at your chosen shops, and not found at them this month</div>` : ""}
           ${alts.has(c.k) ? (a => { const q = P[a.j]; return `<div class="alt-note" style="--c:${sc(q.s)}">Cheaper at <b>${esc(STORE[q.s].name)}</b>: ${esc(q.n)} ${esc(q.z || "")}, ${rs(q.p)}${q.u != null ? ` (${rs(q.u)}/${q.ub})` : ""} \u00b7 save about ${rs(a.save * a.qty)} <button class="btn sm" data-sw="${esc(c.k)}" data-to="${a.j}">Switch</button></div>`; })(alts.get(c.k)) : ""}</div>
         <div class="li-price"><b>${rs(p.p * c.qty)}</b>${p.o ? `<s>${rs(p.o * c.qty)}</s>` : ""}</div>
         <div class="ctl"><span class="qty"><button data-q="-1" data-k="${esc(c.k)}" aria-label="One less">−</button><span aria-live="polite">${c.qty}</span><button data-q="1" data-k="${esc(c.k)}" aria-label="One more">+</button></span>
