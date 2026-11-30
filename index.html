@@ -179,7 +179,8 @@ textarea{width:100%;min-height:240px;resize:vertical;font:15px/1.6 var(--body);c
 .more summary::before{content:"\25B8  "}
 .more[open] summary::before{content:"\25BE  "}
 .alts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.li-acts{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.li-acts{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.li-acts .qty button{width:38px;height:36px}
 .alt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 8px;font:500 12px var(--body);cursor:pointer;text-align:left;max-width:100%}
 .alt[aria-pressed="true"]{border-color:var(--save);background:color-mix(in srgb,var(--save) 12%,var(--paper))}
 .alt i{font-style:normal;color:var(--c);font-weight:700}
@@ -882,13 +883,26 @@ const choice = {};
 let LAST = null;
 function saveList(){ try { localStorage.setItem(LKEY, $("list").value); } catch(e){} syncSoon(); const n = parseList().length; $("listCount").hidden = !n; $("listCount").textContent = n; }
 function parseList(){
-  return $("list").value.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^#/.test(l)).map(line => {
+  return $("list").value.split(/\r?\n/).map((l, n) => ({l: l.trim(), n})).filter(o => o.l && !/^#/.test(o.l)).map(({l: line, n}) => {
     let qty = 1, text = line.replace(/^(?:[-*\u2022]|\d+[.)])\s+/,"").replace(/^\[[ x]\]\s*/i,"");
     const m = text.match(/^(\d+)\s*[x\u00d7*]\s*(.+)$/i) || text.match(/^(.+?)\s*[x\u00d7*]\s*(\d+)$/i);
     if (m){ if (/^\d+$/.test(m[1])) { qty = +m[1]; text = m[2]; } else { qty = +m[2]; text = m[1]; } }
-    return {line, text: text.trim(), qty};
+    return {line, text: text.trim(), qty, n};
   });
 }
+/* change a list line's quantity, or remove it, straight from the plan */
+function setLineQty(n, qty){
+  const lines = $("list").value.split(/\r?\n/);
+  if (n == null || n >= lines.length) return;
+  if (qty <= 0) lines.splice(n, 1);
+  else {
+    let t = lines[n].trim().replace(/^(?:[-*\u2022]|\d+[.)])\s+/, "").replace(/^\[[ x]\]\s*/i, "");
+    t = t.replace(/^\d+\s*[x\u00d7*]\s*/i, "").replace(/\s*[x\u00d7*]\s*\d+$/i, "");
+    lines[n] = qty > 1 ? `${qty} x ${t}` : t;
+  }
+  $("list").value = lines.join("\n"); LIST_IS_EXAMPLE = false; buildPlan();
+}
+const qtyCtl = r => `<span class="qty" aria-label="Quantity of ${esc(r.text)}"><button type="button" data-ln="${r.n}" data-lq="${r.qty - 1}" aria-label="One less">\u2212</button><span aria-live="polite">${r.qty}</span><button type="button" data-ln="${r.n}" data-lq="${r.qty + 1}" aria-label="One more">+</button></span><button type="button" class="linkbtn" data-ln="${r.n}" data-lq="0">Remove</button>`;
 /* regular (non-promo) shelf prices from the online shops, for list items no brochure has */
 let REG = null;
 function regFor(text){
@@ -1103,12 +1117,12 @@ function buildPlan(){
     by[s].forEach(r => { const p = P[r.pick];
       h += `<div class="line-item">${photoHTML(r.pick)}<div class="li-main"><div class="q">${esc(r.line)}</div><div class="nm">${r.qty>1?`${r.qty} \u00d7 `:""}${esc(p.n)}</div><div class="hint">${esc(zt(p))}${p.u!=null?` \u00b7 ${rs(p.u)}/${p.ub}`:""}${p.pg?` \u00b7 <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>`:""}</div></div>
         <div class="li-price"><b>${rs(p.p*r.qty)}</b>${p.o?`<s>${rs(p.o*r.qty)}</s>`:""}</div>`;
-      h += `<div class="li-acts"><button class="btn sm${inCart(r.pick)?" incart":""}" data-cart="${r.pick}" data-q="${r.qty}" data-src="${esc(r.text)}">${cartBtnLabel(r.pick)}</button></div>`;
+      h += `<div class="li-acts">${qtyCtl(r)}<button class="btn sm${inCart(r.pick)?" incart":""}" data-cart="${r.pick}" data-q="${r.qty}" data-src="${esc(r.text)}">${cartBtnLabel(r.pick)}</button></div>`;
       if (r.hits.length > 1) h += `<details class="more"><summary>Compare ${Math.min(r.hits.length,6)-1} other option${Math.min(r.hits.length,6)>2?"s":""}</summary><div class="alts" aria-label="Other matches">${r.hits.slice(0,6).map(i => { const a = P[i]; return `<button class="alt" style="--c:${sc(a.s)}" data-key="${esc(r.key)}" data-i="${i}" aria-pressed="${i===r.pick}"><i>${esc(STORE[a.s].name)}</i> ${esc(a.n.slice(0,34))}${a.n.length>34?"\u2026":""} ${esc(a.z||"")} \u00b7 <span class="mono">${rs(a.p)}</span></button>`; }).join("")}</div></details>`;
       h += `</div>`; });
     h += `</div>`;
   });
-  if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3>${nReg ? `<span class="hint">${nReg} with a regular price from the online shops</span><span class="mono">\u2248 ${rs(regTotal)}</span>` : ""}</div>${missing.map(r => `<div class="line-item"><span class="thumb blank" aria-hidden="true">?</span><div class="li-main"><div class="nm">${esc(r.line)}</div><div class="hint">${r.offRoute ? `On promo only at shops off your route. Buy it at one of your stops (\u2248 ${rs(r.offRoute)} at shelf price), or tap Compare in another plan.` : r.reg ? `Not on promo anywhere. Regular price: <a href="${esc(r.reg.url)}" target="_blank" rel="noopener">${esc(r.reg.name)}</a> at ${esc(r.reg.shopName)}${r.qty > 1 ? ` (${r.qty} \u00d7 ${rs(r.reg.price)})` : ""}` : `No match in this month's brochures or the online shops. Buy it wherever is handy, or try a shorter word. <a href="https://www.winners.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">Check Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">TheShop.mu</a>`}</div></div><div class="li-price">${r.offRoute ? `<b>\u2248 ${rs(r.offRoute)}</b>` : r.reg ? `<b>\u2248 ${rs(r.reg.price * r.qty)}</b><s style="text-decoration:none">regular</s>` : ""}</div></div>`).join("")}</div>`;
+  if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3>${nReg ? `<span class="hint">${nReg} with a regular price from the online shops</span><span class="mono">\u2248 ${rs(regTotal)}</span>` : ""}</div>${missing.map(r => `<div class="line-item"><span class="thumb blank" aria-hidden="true">?</span><div class="li-main"><div class="nm">${esc(r.line)}</div><div class="hint">${r.offRoute ? `On promo only at shops off your route. Buy it at one of your stops (\u2248 ${rs(r.offRoute)} at shelf price), or tap Compare in another plan.` : r.reg ? `Not on promo anywhere. Regular price: <a href="${esc(r.reg.url)}" target="_blank" rel="noopener">${esc(r.reg.name)}</a> at ${esc(r.reg.shopName)}${r.qty > 1 ? ` (${r.qty} \u00d7 ${rs(r.reg.price)})` : ""}` : `No match in this month's brochures or the online shops. Buy it wherever is handy, or try a shorter word. <a href="https://www.winners.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">Check Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">TheShop.mu</a>`}</div></div><div class="li-price">${r.offRoute ? `<b>\u2248 ${rs(r.offRoute)}</b>` : r.reg ? `<b>\u2248 ${rs(r.reg.price * r.qty)}</b><s style="text-decoration:none">regular</s>` : ""}</div><div class="li-acts">${qtyCtl(r)}</div></div>`).join("")}</div>`;
   const cmp = STORES.filter(s => s.items && ON.has(s.slug)).map(s => { let found = 0, sum = 0; rows.forEach(r => { const b = r.hits.find(i => P[i].s === s.slug); if (b != null){ found++; sum += P[b].p*r.qty; } }); return {s, found, sum}; }).sort((a,b) => b.found-a.found || a.sum-b.sum);
   h += `<div class="shop" style="--c:var(--ink)"><div class="shop-h"><h3>If you shop at only one store</h3><span class="hint">cheapest match per item there</span></div><div class="scroll"><table class="cmp"><thead><tr><th>Store</th><th>Items found</th><th></th><th class="n">Cost of those items</th></tr></thead><tbody>${cmp.map(c => `<tr><td><span class="store-tag" style="--c:${sc(c.s.slug)}">${esc(c.s.name)}</span></td><td class="mono">${c.found}/${rows.length}</td><td><div class="bar"><i style="width:${Math.round(c.found/rows.length*100)}%;--c:${sc(c.s.slug)}"></i></div></td><td class="n mono">${c.found?rs(c.sum):"\u2013"}</td></tr>`).join("")}</tbody></table></div></div>`;
   $("plan").innerHTML = h; hydrate($("plan"));
@@ -1119,6 +1133,8 @@ function buildPlan(){
 }
 $("plan").addEventListener("click", e => { const b = e.target.closest(".alt"); if (!b) return; choice[b.dataset.key] = +b.dataset.i; buildPlan(); });
 $("plan").addEventListener("click", e => { if (e.target.closest("a[data-open]")) e.preventDefault(); });
+$("plan").addEventListener("click", e => { const b = e.target.closest("[data-ln]"); if (!b) return; const q = +b.dataset.lq;
+  setLineQty(+b.dataset.ln, q); if (q <= 0) toast("Removed from your list"); });
 function planText(){
   if (!LAST) return "";
   let t = `Ka-Ching! shopping plan (${DATA.meta.generated})\n`;
