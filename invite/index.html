@@ -3,7 +3,7 @@
 </head><body>
 <title>Ka-Ching! Invite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: navy till-band hero with a live-looking deal card, then six feature tiles, then a 3-step "how to start" and the open button. Same brand as the app. */
 :root{
@@ -118,6 +118,56 @@ footer{color:var(--muted);font-size:13px;padding-bottom:36px}
 .wa svg,.mail svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:760px){.hero{padding-bottom:56px}.demo{margin-top:8px}}
 @media (prefers-reduced-motion:no-preference){.deal{transition:transform .3s}.demo:hover .deal{transform:rotate(0) translateY(-4px)}}
+
+/* ================= TILL ROLL theme (matches the app) ================= */
+:root,:root[data-theme="dark"]{--bg:#1d1b19;--paper:#faf6ee;--card:#fffdf8;--ink:#2a2622;--muted:#6b645c;--line:#cfc6b8;--dash:#b9b1a4;--band:#1d1b19;--accent:#2a2622;--accent-ink:#faf6ee;--sticker:#ffc93c;--sticker-ink:#2b1d00;--save:#1f6b45;--stamp:#c8102e;
+  --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;--body:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1b19;--paper:#faf6ee;--card:#fffdf8;--ink:#2a2622;--muted:#6b645c;--line:#cfc6b8;--band:#1d1b19;--accent:#2a2622;--accent-ink:#faf6ee;--save:#1f6b45;color-scheme:light}}
+body{background:#1d1b19;font:15px/1.6 var(--body)}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+.confetti{display:none}
+.hero{background:#1d1b19;padding-bottom:56px}
+.brand b{font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif}
+.coin{border-radius:6px;box-shadow:none;font-family:var(--mono);font-size:22px}
+.till-line{display:block;font:600 12.5px var(--mono);letter-spacing:.18em;color:#ffc93c;margin:-6px 0 18px}
+.hero h1{font-size:clamp(22px,3.6vw,30px);text-transform:uppercase;letter-spacing:.01em}
+.hero p{color:#b9b1a4}
+.stores span{border-radius:3px;border:1px dashed #77706a;background:transparent;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.cta{border-radius:3px;background:#ffc93c;color:#2b1d00;font:700 15px var(--mono);text-transform:uppercase;letter-spacing:.06em;box-shadow:none}
+.end .cta{background:#ffc93c;color:#2b1d00}
+/* the demo deal becomes a receipt ticket */
+.deal{border-radius:2px;background:#fffdf8;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.deal .ph{border-bottom:2px dashed #b9b1a4}
+.rank{border-radius:3px;background:#2a2622}
+.off{border-radius:4px;background:#fffdf8;color:#c8102e;border:2.5px solid #c8102e;width:auto;height:auto;padding:4px 7px;font:700 16px/1 var(--mono);transform:rotate(-8deg)}
+.off small{color:#c8102e;font-family:var(--mono)}
+.deal .n{text-transform:uppercase;font-size:14px}
+.deal .sv{color:#c8102e}
+.also{border-radius:3px;background:#f2ece1}
+.add{border-radius:3px;background:#2a2622;color:#faf6ee;text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono)}
+.note{border-radius:3px;font-family:var(--mono);background:#ffc93c}
+/* the page body on a paper roll */
+main.wrap{background:#faf6ee;position:relative;padding-top:40px;padding-bottom:48px;margin-top:6px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+main.wrap::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;background:linear-gradient(45deg,#faf6ee 6px,transparent 0) 0 0/12px 12px repeat-x,linear-gradient(-45deg,#faf6ee 6px,transparent 0) 0 0/12px 12px repeat-x}
+.share.wrap{background:#faf6ee;position:relative;padding-top:8px;padding-bottom:48px}
+.share.wrap::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(135deg,#faf6ee 6px,transparent 0) 0 0/12px 12px repeat-x,linear-gradient(-135deg,#faf6ee 6px,transparent 0) 0 0/12px 12px repeat-x}
+footer.wrap{color:#b9b1a4;padding-top:36px}
+.sec-h{border-bottom:1.5px solid #2a2622;padding-bottom:12px}
+.sec-h h2{text-transform:uppercase;font-size:clamp(20px,3.2vw,26px);letter-spacing:.02em}
+.sec-h h2::before{content:"*** ";color:#6b645c}
+.f,.st{background:#fffdf8;border:1.5px dashed #b9b1a4;border-radius:4px;box-shadow:none}
+.f h3,.st h3{text-transform:uppercase;font-size:14.5px;letter-spacing:.02em}
+.f .ic{border-radius:4px}
+.st b{border-radius:3px;background:#2a2622;color:#faf6ee}
+.end{background:#ffc93c;color:#2b1d00;border-radius:2px;position:relative}
+.end p{color:#5c4300}
+.end h2{text-transform:uppercase}
+.end .cta{background:#2a2622;color:#faf6ee}
+.copy{border:1.5px solid #2b1d00;color:#2b1d00;border-radius:3px;font-family:var(--mono);text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+.wa,.mail{border-radius:3px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;font-size:14px}
+.num-row input{border:2px solid #2a2622;border-radius:3px;background:#fff;font-family:var(--mono)}
+.copy2{border:1.5px solid #2a2622;border-radius:3px;font-family:var(--mono);text-transform:uppercase;font-size:13px}
+@media (max-width:760px){main.wrap,.share.wrap{margin-inline:6px}.hero{padding-bottom:64px}.till-line{font-size:10.5px;letter-spacing:.1em}}
 </style>
 
 <header class="hero">
@@ -125,6 +175,7 @@ footer{color:var(--muted);font-size:13px;padding-bottom:36px}
   <div class="wrap">
     <div>
       <div class="brand"><div class="coin" aria-hidden="true">Rs</div><b>Ka-<span>Ching!</span></b></div>
+      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 8 SUPERMARKETS ***</span>
       <h1>Find the cheapest groceries in Mauritius, without flipping through 8 brochures.</h1>
       <p>Every month, Ka-Ching! reads the promo brochures of the big supermarkets and tells you where each item is cheapest.</p>
       <div class="stores" aria-label="Supermarkets included">
