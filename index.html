@@ -5,33 +5,44 @@
 </head><body>
 <title>Ka-Ching!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
 <style>
-/* Layout: navy till-band header with sticky tabs; four views (deals grid, list planner, search, brochure viewer).
-   Colour: each supermarket owns a hue; price stickers are yellow, savings are green, the brand accent is tomato. */
+/* Design "Till Roll": the app is a till receipt. A dark counter, the content on a paper roll with a torn edge,
+   everything in monospace, savings stamped in red, totals on a yellow slip. Each supermarket keeps its own hue. */
 :root{
-  --bg:#f4f6fb; --paper:#ffffff; --ink:#14213d; --muted:#5b6478; --line:#e1e5ef; --soft:#eef1f8;
-  --band:#14213d; --band-ink:#ffffff; --accent:#ff5a36; --accent-ink:#ffffff;
-  --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#0a8f5a; --warn:#c0392b;
-  --s-dream-price:#e63946; --s-gsr:#0f9d8f; --s-intermart:#f08a24; --s-super-u:#1d4ed8;
-  --s-way:#8b5cf6; --s-kingsavers:#c026d3; --s-lolo:#16a34a; --s-winners:#a16207; --s-family-supermarket:#94a3b8;
-  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
-  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --counter:#1d1b19; --counter-ink:#f4efe6; --counter-mute:#b9b1a4;
+  --bg:#f2ece1; --paper:#faf6ee; --card:#fffdf8; --ink:#2a2622; --muted:#6b645c; --line:#cfc6b8; --dash:#b9b1a4; --soft:#efe8dc;
+  --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
+  --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
+  --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-family-supermarket:#64748b;
+  --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --r:14px;
+  --r:4px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1424; --paper:#161e33; --ink:#e8ecf6; --muted:#9aa4bd; --line:#263152; --soft:#1c2640;
-  --band:#0a0f1d; --band-ink:#ffffff; --accent:#ff7a5c; --accent-ink:#1a0600;
-  --sticker:#ffd25e; --sticker-ink:#2b1d00; --save:#3ddc97; --warn:#ff8a80;
-  --s-dream-price:#f05561; --s-gsr:#0d9488; --s-intermart:#d97706; --s-super-u:#3b82f6;
-  --s-way:#a855f7; --s-kingsavers:#ec4899; --s-lolo:#16a34a; --s-winners:#d4a017; --s-family-supermarket:#64748b; color-scheme:dark}}
+  --counter:#1d1b19; --counter-ink:#f4efe6; --counter-mute:#b9b1a4;
+  --bg:#f2ece1; --paper:#faf6ee; --card:#fffdf8; --ink:#2a2622; --muted:#6b645c; --line:#cfc6b8; --dash:#b9b1a4; --soft:#efe8dc;
+  --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
+  --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
+  --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-family-supermarket:#64748b;
+  --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:4px; color-scheme:light}}
 :root[data-theme="dark"]{
-  --bg:#0e1424; --paper:#161e33; --ink:#e8ecf6; --muted:#9aa4bd; --line:#263152; --soft:#1c2640;
-  --band:#0a0f1d; --band-ink:#ffffff; --accent:#ff7a5c; --accent-ink:#1a0600;
-  --sticker:#ffd25e; --sticker-ink:#2b1d00; --save:#3ddc97; --warn:#ff8a80;
-  --s-dream-price:#f05561; --s-gsr:#0d9488; --s-intermart:#d97706; --s-super-u:#3b82f6;
-  --s-way:#a855f7; --s-kingsavers:#ec4899; --s-lolo:#16a34a; --s-winners:#d4a017; --s-family-supermarket:#64748b; color-scheme:dark}
+  --counter:#1d1b19; --counter-ink:#f4efe6; --counter-mute:#b9b1a4;
+  --bg:#f2ece1; --paper:#faf6ee; --card:#fffdf8; --ink:#2a2622; --muted:#6b645c; --line:#cfc6b8; --dash:#b9b1a4; --soft:#efe8dc;
+  --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
+  --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
+  --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-family-supermarket:#64748b;
+  --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:4px; color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
@@ -441,6 +452,106 @@ main{padding-bottom:90px}
   body::before{display:none}
 }
 @media (min-width:641px){.tabs .tab .ic svg{width:17px;height:17px}}
+
+/* ================= TILL ROLL theme ================= */
+body{background:var(--counter);font:14px/1.55 var(--body)}
+body::before{background:var(--counter)!important}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+.label{font:600 11.5px/1.3 var(--mono);letter-spacing:.12em}
+/* header on the counter */
+.hero{background:var(--counter);padding-bottom:22px}
+.hero h1{font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif}
+.hero p{color:var(--counter-mute);font-size:13.5px}
+.coin{border-radius:6px;box-shadow:none;font-family:var(--mono);font-size:20px}
+.till-line{display:block;font:600 12px var(--mono);letter-spacing:.18em;color:var(--sticker);margin:2px 0 10px}
+.stat{background:transparent;border:1px dashed #5d5650;border-radius:4px}
+.stat b{font-family:var(--mono)}
+.homechip{border-radius:4px;border:1px dashed #77706a;background:transparent;font-family:var(--mono)}
+.hs-box{border-radius:4px;font-family:var(--mono);box-shadow:none;border:2px solid var(--counter-ink);background:var(--paper)}
+.hs-btn{border-radius:4px;border:1px dashed #77706a}
+.confetti{display:none}
+/* tabs */
+.tabs{background:var(--counter);border-bottom:0}
+.tab{color:var(--counter-mute);font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:4px}
+.tab:hover{background:rgba(255,255,255,.07);color:var(--counter-ink)}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+.tab .n{background:var(--stamp);color:#fff;border-radius:3px}
+/* the paper roll */
+main.wrap{background:var(--paper);position:relative;margin-top:6px;margin-bottom:40px;padding-top:26px;padding-bottom:60px;max-width:1120px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+main.wrap::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;background:linear-gradient(45deg,var(--paper) 6px,transparent 0) 0 0/12px 12px repeat-x,linear-gradient(-45deg,var(--paper) 6px,transparent 0) 0 0/12px 12px repeat-x}
+main.wrap::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(135deg,var(--paper) 6px,transparent 0) 0 0/12px 12px repeat-x,linear-gradient(-135deg,var(--paper) 6px,transparent 0) 0 0/12px 12px repeat-x}
+footer{border-top:0;color:var(--counter-mute)}
+footer a{color:var(--sticker)}
+.head{border-bottom:1.5px solid var(--ink);padding-bottom:12px}
+.head h2{font-size:clamp(20px,3.2vw,26px);text-transform:uppercase;letter-spacing:.02em}
+.head h2::before{content:"*** ";color:var(--muted)}
+/* paper cards */
+.deal,.panel,.card,.shop,.res,.tile,.stage,.cmp-card,.aisle,.refresh-card,.cal-i,.op,.trip,.empty,.cart-item,.sg,.alt,.pk,label.sp,.lb-card{background:var(--card);border:1.5px dashed var(--dash);border-radius:var(--r);box-shadow:none}
+.deal:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+.aisle:hover{transform:none;border-color:var(--ink)}
+.shop{border-left:6px solid var(--c)}
+.shop-h{background:transparent;border-bottom:1.5px dashed var(--dash)}
+.shop-h h3,.card-h h3{text-transform:uppercase;letter-spacing:.03em;font-size:15px}
+.line-item,.cart-item,.cmp td,.mv,.br{border-top:1px dotted var(--dash)}
+.thumb{border-radius:3px;border:1px solid var(--line);background:#fff}
+.deal .ph{border-bottom:2px solid var(--c);background:#fff;border-radius:0}
+.deal .ph img{mix-blend-mode:multiply}
+.rank{border-radius:3px;background:var(--ink);color:var(--paper)}
+.off{border-radius:4px;background:var(--card);color:var(--stamp);border:2.5px solid var(--stamp);width:auto;height:auto;padding:4px 7px;font:700 15px/1 var(--mono);box-shadow:none;transform:rotate(-8deg)}
+.off small{font:700 9px var(--mono);color:var(--stamp)}
+.store-tag{font:700 11.5px var(--mono);letter-spacing:.08em}
+.deal .nm,.li-main .nm,.res .nm{text-transform:uppercase;font-size:13px;letter-spacing:.01em}
+.saving,.cc-row.best .d{color:var(--stamp)}
+.ends.soon,.stale{color:var(--stamp)}
+/* chips, buttons, inputs */
+.chip{border-radius:3px;border:1.5px solid var(--ink);background:transparent;font:600 12.5px var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{border-radius:3px;font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.btn.ghost{background:var(--soft)}
+.btn.line{border:1.5px solid var(--ink)}
+.btn.incart{background:var(--save);color:#fff}
+.seg{border-radius:4px;background:var(--soft)}
+.seg button{border-radius:3px;font-family:var(--mono);text-transform:uppercase;font-size:12.5px;letter-spacing:.04em}
+textarea,.search input,.picker input,.num-row input,.carset input[type=number]{border:2px solid var(--ink);border-radius:3px;background:#fff;font-family:var(--mono)}
+.drop{border-radius:4px;border:2px dashed var(--dash)}
+.best{background:var(--stamp);color:#fff;border-radius:2px}
+.res.top{border:2px solid var(--ink);box-shadow:none}
+/* totals print on a yellow slip, with a red stamp */
+.total,.forecast{background:var(--sticker);color:var(--sticker-ink);border-radius:2px;position:relative}
+.total .sub,.forecast .sub{color:#5c4300}
+.total .sv,.forecast .sub b{color:var(--stamp)!important}
+.forecast .bars{background:rgba(0,0,0,.12);border-radius:2px}
+.forecast .keys{color:#2b1d00}
+.forecast .big,.total .big{font-family:var(--mono);font-weight:700}
+.switch-all{background:var(--card);border:2px solid var(--stamp);border-radius:4px}
+.alt-note{border-radius:3px}
+.note,.only-note{border-radius:3px;background:#fff3c9;border:1.5px dashed #c9a227}
+.cal-i .n{color:var(--ink)}
+.cal-i.soon .n{color:var(--stamp)}
+.trip{border:2px solid var(--ink)}
+.stop{border-radius:3px}
+.toast{border-radius:3px;background:var(--ink);color:var(--paper);font-family:var(--mono)}
+.fab{border-radius:4px;background:var(--counter);color:var(--counter-ink);border:2px solid var(--sticker);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.fab .cnt{background:var(--sticker);color:var(--sticker-ink)}
+.lb{background:rgba(20,18,16,.85)}
+.rp-s,.rp-all,.cc-row{border-radius:3px}
+.aisle .a-ic{border-radius:4px;background:var(--soft)}
+.tip{border-radius:3px;font-family:var(--mono)}
+.chart text{font-family:var(--mono)}
+.cc-row .mono,.cc-row .store-tag{color:var(--ink)}
+.cc-row .store-tag{color:var(--c)}
+.cc-row.best{background:#e9f2ea;outline:1.5px solid var(--save)}
+.forecast::after{content:"SAVED";position:absolute;right:16px;bottom:16px;border:2.5px solid var(--stamp);color:var(--stamp);font:700 14px var(--mono);letter-spacing:.1em;padding:3px 8px;border-radius:3px;transform:rotate(8deg)}
+/* phones: the roll fills the screen, the counter becomes the tab bar */
+@media (max-width:640px){
+  main.wrap{margin:4px 6px 0;padding:20px 14px 130px;box-shadow:none}
+  .tabs{background:var(--counter);border-top:1px solid #3a3633;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+  .tabs .tab{color:var(--counter-mute);font-size:10px}
+  .tabs .tab[aria-selected="true"]{background:transparent;color:var(--sticker)}
+  .tabs .tab[aria-selected="true"] .ic{background:rgba(255,201,60,.14);border-radius:4px}
+  .head h2::before{content:"** "}
+  .till-line{font-size:10.5px;letter-spacing:.12em;margin-bottom:8px}
+}
 </style>
 
 <header class="hero">
@@ -448,6 +559,7 @@ main{padding-bottom:90px}
   <div class="wrap">
     <div>
       <div class="brand"><div class="coin" aria-hidden="true">Rs</div><h1>Ka-<b>Ching!</b></h1></div>
+      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 8 SUPERMARKETS ***</span>
       <p>Every supermarket promo in Mauritius, side by side. Find the best deals, plan your monthly shop, and see exactly where to buy each item.</p>
       <div class="hsearch"><button class="hs-box" id="hsBox" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 8 supermarkets…</span></button><button class="hs-btn" type="button" id="hsTrends" aria-label="Price trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></button></div>
     </div>
@@ -547,6 +659,7 @@ main{padding-bottom:90px}
   <section class="view" id="v-cart" hidden>
     <div class="head"><div><div class="label">Consolidated per supermarket · promo prices</div><h2>My cart</h2></div>
       <div class="row" id="cartActs"></div></div>
+    <div id="cartBody" class="view"></div>
     <div class="receipt card" id="receipt">
       <div class="card-h"><h3>Check a receipt</h3><span class="hint">Did you pay too much? Snap your till receipt.</span></div>
       <div class="rc-body">
@@ -556,7 +669,6 @@ main{padding-bottom:90px}
         <div id="rcOut"></div>
       </div>
     </div>
-    <div id="cartBody" class="view"></div>
   </section>
 
   <section class="view" id="v-insights" hidden>
