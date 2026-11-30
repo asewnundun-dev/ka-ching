@@ -543,6 +543,13 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .cc-row .store-tag{color:var(--c)}
 .cc-row.best{background:#e9f2ea;outline:1.5px solid var(--save)}
 .forecast::after{content:"SAVED";position:absolute;right:16px;bottom:16px;border:2.5px solid var(--stamp);color:var(--stamp);font:700 14px var(--mono);letter-spacing:.1em;padding:3px 8px;border-radius:3px;transform:rotate(8deg)}
+.mopts{grid-column:2/-1;display:grid;gap:6px}
+.mopt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border:1.5px dashed var(--dash);border-radius:4px;background:var(--paper)}
+.mopt.pick{border:2px solid var(--save);background:#eef5ef}
+.mopt .store-tag{color:var(--c)}
+.mopt .mt{grid-column:1/2;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.mopt b{grid-row:1/3;grid-column:2;font-size:14px}
+.mopt .ma{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 /* phones: the roll fills the screen, the counter becomes the tab bar */
 @media (max-width:640px){
   main.wrap{margin:4px 6px 0;padding:20px 14px 130px;box-shadow:none}
@@ -1095,6 +1102,34 @@ function bindCar(){
   const on = $("cOn"); if (on) on.onchange = () => { CAR.on = on.checked; saveCar(); buildPlan(); };
 }
 
+/* an item no stop has on promo: photo, where it IS on promo, the regular price online, and one suggestion */
+function missingItem(r){
+  const km = s => { if (!TRAVEL) return null; const k = TRAVEL.nodes.indexOf(s); return k > 0 ? TRAVEL.km[0][k] : null; };
+  const stops = LAST && LAST.trip ? LAST.trip.best.order : [];
+  const promo = r.hits.length ? r.hits[0] : null, pp = promo != null ? P[promo] : null;
+  const reg = r.reg, regAtStop = reg && reg.shop === "winners-online" && stops.includes("winners");
+  // the suggestion: the cheapest of (promo shop) vs (regular price online / shelf estimate at a stop)
+  const promoCost = pp ? pp.p * r.qty : Infinity, regCost = reg ? reg.price * r.qty : (r.offRoute || Infinity);
+  // a shop that is not one of your stops costs a detour: fuel there and back plus your time
+  let detour = 0;
+  if (pp && TRAVEL && !stops.includes(pp.s)){ const k = TRAVEL.nodes.indexOf(pp.s);
+    if (k > 0) detour = fuelRs(2 * TRAVEL.km[0][k]) + (CAR.timeRs || 0) * (2 * TRAVEL.min[0][k] + STOP_MIN) / 60; }
+  const goPromo = pp && promoCost + detour <= regCost;
+  const same = pp ? [promo, ...r.hits.filter(i => pp.g && P[i].g === pp.g)].find(i => P[i].ph) : null;
+  const photo = same != null ? photoHTML(same) : `<span class="thumb blank" aria-hidden="true">?</span>`;
+  const opts = [];
+  if (pp){ const d = km(pp.s);
+    opts.push(`<div class="mopt${goPromo ? " pick" : ""}" style="--c:${sc(pp.s)}"><span class="store-tag">${esc(STORE[pp.s].name)}</span><span class="mt">On promo: ${esc(pp.n)} ${esc(pp.z || "")}${d != null ? ` · ${d.toFixed(1)} km` : ""}</span><b class="mono">${rs(promoCost)}</b>
+      <span class="ma"><button class="btn sm${inCart(promo) ? " incart" : ""}" data-cart="${promo}" data-q="${r.qty}" data-src="${esc(r.text)}">${cartBtnLabel(promo)}</button><button class="btn line sm" data-key="${esc(r.key)}" data-buyat="${promo}">Add to my plan</button></span></div>`); }
+  if (reg) opts.push(`<div class="mopt${!goPromo ? " pick" : ""}" style="--c:var(--muted)"><span class="store-tag">${esc(reg.shopName)}${regAtStop ? " · your stop" : ""}</span><span class="mt">Regular price: <a href="${esc(reg.url)}" target="_blank" rel="noopener">${esc(reg.name)}</a></span><b class="mono">${rs(regCost)}</b></div>`);
+  else if (r.offRoute) opts.push(`<div class="mopt${!goPromo ? " pick" : ""}" style="--c:var(--muted)"><span class="store-tag">At one of your stops</span><span class="mt">Usual shelf price (estimate)</span><b class="mono">≈ ${rs(r.offRoute)}</b></div>`);
+  const tip = !pp && !reg ? `No match in this month's brochures or the online shops. Try a shorter word, or check <a href="https://www.winners.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">Winners online</a> · <a href="https://theshop.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">TheShop.mu</a>`
+    : goPromo ? `<b>Suggested:</b> buy it at ${esc(STORE[pp.s].name)} on promo${regCost < Infinity ? `: Rs ${(regCost - promoCost - detour).toFixed(2)} cheaper${detour ? ", drive included" : ""}` : ""}.`
+    : `<b>Suggested:</b> buy it ${regAtStop ? "at Winners, already on your trip" : "at one of your stops"}${pp && detour ? `. Driving to ${esc(STORE[pp.s].name)} would cost about ${rs(detour)} in fuel and time, more than the ${rs(Math.max(0, regCost - promoCost))} you'd save` : ""}.`;
+  return `<div class="line-item">${photo}<div class="li-main"><div class="nm">${r.qty > 1 ? `${r.qty} × ` : ""}${esc(r.text)}</div><div class="hint">${tip}</div></div>
+    <div class="li-price"><b>${goPromo ? rs(promoCost) : regCost < Infinity ? "≈ " + rs(regCost) : ""}</b></div>
+    ${opts.length ? `<div class="mopts">${opts.join("")}</div>` : ""}<div class="li-acts">${qtyCtl(r)}</div></div>`;
+}
 function buildPlan(){
   const items = parseList(); saveList();
   if (!items.length){ $("plan").innerHTML = `<div class="empty">Your plan will appear here. Type your items, upload a .txt list, or tap \u201c+ Add to list\u201d on any deal.</div>`; LAST = null; return; }
@@ -1103,7 +1138,7 @@ function buildPlan(){
   if (TRIP) rows.forEach(r => { const t = TRIP.picks.get(r); if (!t || r.chosen) return; if (t.i != null) r.pick = t.i; else if (r.hits.length){ r.pick = null; r.offRoute = t.shelf; } });
   const by = {}; let total = 0, saved = 0;
   rows.filter(r => r.pick != null).forEach(r => { const p = P[r.pick]; (by[p.s] = by[p.s] || []).push(r); total += p.p*r.qty; if (p.o) saved += (p.o-p.p)*r.qty; });
-  const missing = rows.filter(r => r.pick == null); missing.forEach(r => { r.reg = r.offRoute ? null : regFor(r.text); });
+  const missing = rows.filter(r => r.pick == null); missing.forEach(r => { r.reg = regFor(r.text); });
   const regTotal = missing.reduce((a, r) => a + (r.reg ? r.reg.price * r.qty : 0), 0), nReg = missing.filter(r => r.reg).length;
   const order = Object.keys(by).sort((a,b) => by[b].length - by[a].length);
   LAST = {rows, by, order, total, saved, missing, trip: TRIP, regTotal, nReg};
@@ -1122,7 +1157,7 @@ function buildPlan(){
       h += `</div>`; });
     h += `</div>`;
   });
-  if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3>${nReg ? `<span class="hint">${nReg} with a regular price from the online shops</span><span class="mono">\u2248 ${rs(regTotal)}</span>` : ""}</div>${missing.map(r => `<div class="line-item"><span class="thumb blank" aria-hidden="true">?</span><div class="li-main"><div class="nm">${esc(r.line)}</div><div class="hint">${r.offRoute ? `On promo only at shops off your route. Buy it at one of your stops (\u2248 ${rs(r.offRoute)} at shelf price), or tap Compare in another plan.` : r.reg ? `Not on promo anywhere. Regular price: <a href="${esc(r.reg.url)}" target="_blank" rel="noopener">${esc(r.reg.name)}</a> at ${esc(r.reg.shopName)}${r.qty > 1 ? ` (${r.qty} \u00d7 ${rs(r.reg.price)})` : ""}` : `No match in this month's brochures or the online shops. Buy it wherever is handy, or try a shorter word. <a href="https://www.winners.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">Check Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(r.text)}" target="_blank" rel="noopener">TheShop.mu</a>`}</div></div><div class="li-price">${r.offRoute ? `<b>\u2248 ${rs(r.offRoute)}</b>` : r.reg ? `<b>\u2248 ${rs(r.reg.price * r.qty)}</b><s style="text-decoration:none">regular</s>` : ""}</div><div class="li-acts">${qtyCtl(r)}</div></div>`).join("")}</div>`;
+  if (missing.length) h += `<div class="shop missing" style="--c:var(--warn)"><div class="shop-h"><h3>${TRIP ? "Not on promo at your stops" : "Not on promotion anywhere"}</h3><span class="hint">${TRIP ? "Best options: add the promo shop, or buy at one of your stops" : "Regular prices from the online shops"}</span></div>${missing.map(missingItem).join("")}</div>`;
   const cmp = STORES.filter(s => s.items && ON.has(s.slug)).map(s => { let found = 0, sum = 0; rows.forEach(r => { const b = r.hits.find(i => P[i].s === s.slug); if (b != null){ found++; sum += P[b].p*r.qty; } }); return {s, found, sum}; }).sort((a,b) => b.found-a.found || a.sum-b.sum);
   h += `<div class="shop" style="--c:var(--ink)"><div class="shop-h"><h3>If you shop at only one store</h3><span class="hint">cheapest match per item there</span></div><div class="scroll"><table class="cmp"><thead><tr><th>Store</th><th>Items found</th><th></th><th class="n">Cost of those items</th></tr></thead><tbody>${cmp.map(c => `<tr><td><span class="store-tag" style="--c:${sc(c.s.slug)}">${esc(c.s.name)}</span></td><td class="mono">${c.found}/${rows.length}</td><td><div class="bar"><i style="width:${Math.round(c.found/rows.length*100)}%;--c:${sc(c.s.slug)}"></i></div></td><td class="n mono">${c.found?rs(c.sum):"\u2013"}</td></tr>`).join("")}</tbody></table></div></div>`;
   $("plan").innerHTML = h; hydrate($("plan"));
@@ -1132,6 +1167,7 @@ function buildPlan(){
   renderRegulars();
 }
 $("plan").addEventListener("click", e => { const b = e.target.closest(".alt"); if (!b) return; choice[b.dataset.key] = +b.dataset.i; buildPlan(); });
+$("plan").addEventListener("click", e => { const b = e.target.closest("[data-buyat]"); if (!b) return; choice[b.dataset.key] = +b.dataset.buyat; buildPlan(); toast(`Added to your plan at ${STORE[P[+b.dataset.buyat].s].name}`); });
 $("plan").addEventListener("click", e => { if (e.target.closest("a[data-open]")) e.preventDefault(); });
 $("plan").addEventListener("click", e => { const b = e.target.closest("[data-ln]"); if (!b) return; const q = +b.dataset.lq;
   setLineQty(+b.dataset.ln, q); if (q <= 0) toast("Removed from your list"); });
