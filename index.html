@@ -552,6 +552,36 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .mopt .ma{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .online-note{background:#fff3c9;border:1.5px dashed #c9a227;border-radius:3px;padding:10px 12px;font-size:13.5px}
 .online-note b{color:var(--stamp)}
+/* deals page: top 5 + 100 */
+.top5{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:12px}
+.top5 .deal:first-child{grid-row:1/3}
+.top5 .deal:first-child .ph{aspect-ratio:auto;flex:1 1 0;min-height:240px}
+.top5 .deal .body{flex:0 0 auto;align-content:start}
+.top5 .deal:first-child .nm{font-size:16px}
+.top5 .deal:first-child .priceline b{font-size:28px}
+.top5 .deal:first-child .off{width:76px;height:76px;font-size:24px}
+.top5 .deal:not(:first-child) .ph{aspect-ratio:4/3}
+.top5 .deal:not(:first-child) .body{gap:3px}
+@media (max-width:760px){.top5{grid-template-columns:repeat(2,minmax(0,1fr))}.top5 .deal:first-child{grid-column:1/-1;grid-row:auto}.top5 .deal:first-child .ph{min-height:0;flex:none;aspect-ratio:4/3}}
+.top5 .rank{font-size:13px;padding:3px 9px}
+.why{display:inline-flex;align-items:center;gap:4px;align-self:start;background:color-mix(in srgb,var(--sticker) 40%,var(--card));color:var(--ink);font:700 11px var(--body);border-radius:4px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.why.wish{background:var(--stamp);color:#fff}
+.why.list{background:color-mix(in srgb,var(--save) 22%,var(--card))}
+.dl-head{margin-top:10px;border-top:2px dashed var(--line);padding-top:16px}
+.aisle-chips .chip{font-size:12.5px}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
+@media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr)}}
+.dl-row{display:grid;grid-template-columns:28px 60px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1.5px dashed var(--dash);border-left:5px solid var(--c);border-radius:3px;padding:8px 10px}
+.dl-row .n{font:700 13px var(--mono);color:var(--muted);text-align:right}
+.dl-row .thumb{width:60px;height:60px}
+.dl-row .nm{font-weight:700;font-size:13px;text-transform:uppercase;line-height:1.25;overflow-wrap:anywhere}
+.dl-row .meta{font-size:12px;color:var(--muted)}
+.dl-row .pr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.dl-row .pr b{font:700 16px var(--mono)}
+.dl-row .pr s{font:500 11.5px var(--mono);color:var(--muted)}
+.dl-row .pct{background:var(--sticker);color:var(--sticker-ink);font:800 12px var(--mono);border-radius:3px;padding:1px 6px}
+.dl-row.wish{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 6%,var(--card))}
+#dealMore{justify-self:center}
 /* wish list */
 .wish-ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px dashed var(--ink);border-radius:3px;padding:12px 14px;font-size:13.5px}
 .wish-ask p{margin:0;flex:1 1 260px}
@@ -608,22 +638,29 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 
 <main class="wrap">
   <section class="view" id="v-deals" hidden>
+    <div class="wish-alert" id="wishAlert" hidden></div>
     <div class="head">
-      <div><div class="label" id="dealsLabel">Groceries only · biggest discounts first</div><h2 id="dealsTitle">Top 20 grocery deals</h2></div>
+      <div><div class="label" id="dealsLabel">Picked from what you buy</div><h2 id="dealsTitle">Today’s top 5</h2></div>
       <div class="chips" id="modeChips">
         <button class="chip" data-mode="you" aria-pressed="true">For you</button>
         <button class="chip" data-mode="all" aria-pressed="false">All deals</button>
       </div>
+    </div>
+    <div class="only-note" data-only hidden></div>
+    <div class="top5" id="top5"></div>
+    <div class="head dl-head">
+      <div><div class="label" id="listLabel">Ranked for you</div><h2 id="listTitle">100 more deals</h2></div>
       <div class="chips" id="sortChips">
-        <button class="chip" data-sort="pct" aria-pressed="true">Biggest % off</button>
+        <button class="chip" data-sort="smart" aria-pressed="true">Best for me</button>
+        <button class="chip" data-sort="pct" aria-pressed="false">Biggest % off</button>
         <button class="chip" data-sort="rs" aria-pressed="false">Most rupees saved</button>
         <button class="chip" data-sort="cheap" aria-pressed="false">Lowest price</button>
       </div>
     </div>
-    <div class="wish-alert" id="wishAlert" hidden></div>
-    <div class="only-note" data-only hidden></div>
+    <div class="chips aisle-chips" id="dealAisles"></div>
     <div class="chips" id="dealStores"></div>
-    <div class="deals" id="deals"></div>
+    <div class="dl" id="deals"></div>
+    <button class="btn line" id="dealMore" hidden>Show more deals</button>
   </section>
 
   <section class="view" id="v-list" hidden>
@@ -859,51 +896,106 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- deals ---------- */
-let dealSort = "pct", dealStore = null, dealMode = "you";
+let dealSort = "smart", dealStore = null, dealMode = "you", dealAisle = null, dealShown = 30;
+/* what you buy: list lines, learned regulars (with how many months), wish list */
 function dealTerms(){
   const t = new Map();
-  if (!LIST_IS_EXAMPLE) parseList().forEach(r => t.set(norm(r.text), {term: r.text, why: "On your list"}));
-  learnedItems().forEach(e => { if (!t.has(norm(e.term))) t.set(norm(e.term), {term: e.term, why: e.n > 1 ? `You buy it ${e.n} months running` : "You bought it before"}); });
+  (typeof WISH !== "undefined" ? WISH : []).forEach(w => t.set(norm(w.q), {term: w.q, why: "On your wish list", kind: "wish", w: 60}));
+  if (!LIST_IS_EXAMPLE) parseList().forEach(r => { if (!t.has(norm(r.text))) t.set(norm(r.text), {term: r.text, why: "On your list", kind: "list", w: 45}); });
+  learnedItems().forEach(e => { if (!t.has(norm(e.term))) t.set(norm(e.term), {term: e.term, why: e.n > 1 ? `You buy it ${e.n} months running` : "You bought it before", kind: "reg", w: 25 + 6 * Math.min(e.n, 6)}); });
   return [...t.values()];
 }
-function renderDeals(){
-  storeChips($("dealStores"), dealStore, s => { dealStore = s; renderDeals(); });
-  const score = i => { const p = P[i]; return dealSort === "pct" ? (p.o-p.p)/p.o : dealSort === "rs" ? p.o-p.p : -p.p; };
-  const ok = i => { const p = P[i]; return ON.has(p.s) && p.o && p.o > p.p && (!dealStore || p.s === dealStore); };
+/* brands and aisles you buy, learned from your history (for "you buy Kinder" style picks) */
+function tasteProfile(terms){
+  const brands = new Map(), aisles = new Map();
+  terms.filter(t => t.kind !== "wish").forEach(t => {
+    const hits = search(t.term, null, true).slice(0, 8);
+    hits.forEach(i => { const a = P[i].c; if (a) aisles.set(a, (aisles.get(a) || 0) + 1); });
+    const b = norm(t.term).split(/\s+/)[0]; if (b && b.length > 2 && !STOP.includes(b) && hits.some(i => P[i]._n.startsWith(b))) brands.set(b, (brands.get(b) || 0) + 1);
+  });
+  const tot = [...aisles.values()].reduce((a, b) => a + b, 0) || 1;
+  return {brands, aisle: a => (aisles.get(a) || 0) / tot};
+}
+function rankDeals(){
+  const ok = i => { const p = P[i]; return ON.has(p.s) && p.o && p.o > p.p && p.p >= 10 && (!dealStore || p.s === dealStore); };
   const terms = dealTerms(), personal = dealMode === "you" && terms.length > 0;
-  $("modeChips").querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === (personal ? "you" : "all")));
-  const why = new Map(), pick = [], seen = new Set();
-  const push = (i, reason) => { const k = P[i]._n.slice(0,16) + P[i].s; if (seen.has(k) || pick.length >= 20) return; seen.add(k); pick.push(i); if (reason) why.set(i, reason); };
+  const why = new Map(), rel = new Map();
   if (personal){
-    const cands = [];
-    terms.forEach(t => {
-      const hits = search(t.term).slice(0, 25).filter(i => ok(i) && P[i].ph).sort((a, b) => score(b) - score(a)).slice(0, 2);   // top deals always show a photo
-      hits.forEach(i => cands.push({i, t}));
-    });
-    cands.sort((a, b) => score(b.i) - score(a.i)).forEach(c => push(c.i, c.t));
+    terms.forEach(t => search(t.term).slice(0, 30).forEach(i => { if (!ok(i)) return;
+      if ((rel.get(i) || 0) < t.w){ rel.set(i, t.w); why.set(i, t); } }));
+    const tp = tasteProfile(terms);
+    P.forEach((p, i) => { if (!ok(i) || why.has(i)) return;
+      const b = p._n.split(/\s+/)[0]; let r = 0, w = null;
+      if (tp.brands.has(b)){ r += 14; w = {why: `You buy ${b.toUpperCase()}`, kind: "brand", term: b}; }
+      const af = tp.aisle(p.c); if (af > 0){ r += 12 * af; if (!w && af >= .15) w = {why: `Your ${((DATA.meta.aisles || []).find(a => a.slug === p.c) || {name: p.c}).name.toLowerCase()} aisle`, kind: "aisle"}; }
+      if (r){ rel.set(i, r); if (w) why.set(i, w); } });
   }
-  const nPersonal = pick.length;
-  let c = P.map((p,i) => i).filter(i => P[i].f && ok(i) && P[i].p >= 12);
-  c = c.filter(i => P[i].ph).sort((a,b) => score(b) - score(a));
-  for (const i of c){ if (pick.length >= 20) break; push(i, null); }
-  $("dealsTitle").textContent = personal ? "Top 20 deals for you" : "Top 20 grocery deals";
-  $("dealsLabel").textContent = personal
-    ? `${nPersonal} deal${nPersonal!==1?"s":""} match your list and regulars${nPersonal < 20 ? " · the rest are this month's best grocery deals" : ""}`
-    : "Groceries only · biggest discounts first";
-  $("deals").innerHTML = pick.length ? pick.map((i,k) => { const p = P[i], pct = Math.round((p.o-p.p)/p.o*100), w = why.get(i); return `
+  const pct = i => (P[i].o - P[i].p) / P[i].o, save = i => P[i].o - P[i].p;
+  const smart = i => 100 * Math.min(pct(i), .7) + Math.min(save(i), 400) / 20 + (rel.get(i) || 0) + (P[i].ph ? 6 : 0) + (P[i].f ? 3 : 0);
+  const key = dealSort === "pct" ? pct : dealSort === "rs" ? save : dealSort === "cheap" ? (i => -P[i].p) : smart;
+  let ids = P.map((p, i) => i).filter(ok);
+  if (!personal) ids = ids.filter(i => P[i].f || pct(i) >= .25);
+  ids.sort((a, b) => key(b) - key(a));
+  // one card per product: same-product group or same name at the same shop
+  const seen = new Set(), out = [];
+  for (const i of ids){ const k = P[i].g ? "g" + P[i].g : P[i]._n.slice(0, 22) + P[i].s; if (seen.has(k)) continue; seen.add(k); out.push(i); }
+  // variety: at most 3 deals per thing you buy (the rest move further down), and never the same name twice in a row
+  const per = new Map(), first = [], later = [];
+  out.forEach(i => { const w = why.get(i), k = w && w.term ? norm(w.term) : null;
+    if (!k){ first.push(i); return; } const c = (per.get(k) || 0) + 1; per.set(k, c); (c <= 3 ? first : later).push(i); });
+  const mine = i => { const w = why.get(i); return w && (w.kind === "wish" || w.kind === "list" || w.kind === "reg"); };
+  return {ids: first.concat(later), why, personal, nPersonal: out.filter(mine).length, mine};
+}
+function whyTag(w){ if (!w) return ""; const ic = w.kind === "wish" ? "★" : w.kind === "list" ? "✓" : w.kind === "reg" ? "↻" : "♥";
+  return `<span class="why ${w.kind}" title="${esc(w.why)}">${ic} ${esc(w.kind === "list" || w.kind === "reg" ? `${w.why === "On your list" ? "On your list" : w.why}: ${w.term}` : w.why)}</span>`; }
+function renderDeals(){
+  storeChips($("dealStores"), dealStore, s => { dealStore = s; dealShown = 30; renderDeals(); });
+  const R = rankDeals();
+  $("modeChips").querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === (R.personal ? "you" : "all")));
+  // top 5: best five with a photo
+  // top 5: one per thing you buy, with a photo; wish-list deals first
+  const top = [], used = new Set(), nm = new Set();
+  const cand = R.ids.filter(i => P[i].ph);
+  const tryAdd = i => { if (top.length >= 5) return; const w = R.why.get(i), k = w && w.term ? norm(w.term) : "~" + i, n = P[i]._n.split(/\s+/).slice(0, 2).join(" ");
+    if (used.has(k) || nm.has(n)) return; used.add(k); nm.add(n); top.push(i); };
+  cand.filter(i => (R.why.get(i) || {}).kind === "wish").forEach(tryAdd);
+  cand.filter(i => R.mine(i)).forEach(tryAdd);
+  cand.forEach(tryAdd);
+  const topSet = new Set(top);
+  $("dealsTitle").textContent = R.personal ? "Your top 5 deals today" : "Top 5 deals this month";
+  $("dealsLabel").textContent = R.personal ? `Picked from what you buy · ${R.nPersonal} deal${R.nPersonal !== 1 ? "s" : ""} match you this month` : "Biggest savings across your supermarkets";
+  $("top5").innerHTML = top.length ? top.map((i, k) => { const p = P[i], pct = Math.round((p.o - p.p) / p.o * 100), w = R.why.get(i); return `
     <article class="deal" style="--c:${sc(p.s)}">
-      ${p.ph ? `<button class="ph" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}"><img data-crop="${i}" data-size="640" alt=""></button>` : `<div class="ph ph-blank" aria-hidden="true"><span class="pb-n">${esc(p.n)}</span><span class="pb-z">${esc(zt(p))}</span><span class="pb-s">No photo \u00b7 see page ${p.pg||""}</span></div>`}
-      <span class="rank">#${k+1}</span><span class="off">${pct}%<small>OFF</small></span>
-      <div class="body">${w ? `<span class="foryou" title="${esc(w.why)}">For “${esc(w.term.length > 26 ? w.term.slice(0,25) + "…" : w.term)}”</span>` : ""}<span class="store-tag">${esc(STORE[p.s].name)}</span><span class="nm">${esc(p.n)}</span><span class="sz">${esc(zt(p))}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""}</span>
-        <div class="priceline"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="saving">You save ${rs(p.o-p.p)}</span><span class="ends ${endsCls(p.s)}">${esc(endsText(p.s))}</span>
-        <div class="acts"><button class="btn sm${inCart(i)?" incart":""}" data-cart="${i}"${w ? ` data-src="${esc(w.term)}"` : ""}>${cartBtnLabel(i)}</button>${p.pg?`<button class="btn line sm" data-open="${p.s}:${p.pg}">Page ${p.pg}</button>`:""}</div></div>
-    </article>`; }).join("") : `<div class="empty">No discounts in this store's current brochure.</div>`;
+      <button class="ph" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}"><img data-crop="${i}" data-size="${k ? 480 : 800}" alt=""></button>
+      <span class="rank">#${k + 1}</span><span class="off">${pct}%<small>OFF</small></span>
+      <div class="body">${whyTag(w)}<span class="store-tag">${esc(STORE[p.s].name)}</span><span class="nm">${esc(p.n)}</span><span class="sz">${esc(zt(p))}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""}</span>
+        <div class="priceline"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="saving">You save ${rs(p.o - p.p)}</span><span class="ends ${endsCls(p.s)}">${esc(endsText(p.s))}</span>
+        <div class="acts"><button class="btn sm${inCart(i) ? " incart" : ""}" data-cart="${i}"${w && w.term ? ` data-src="${esc(w.term)}"` : ""}>${cartBtnLabel(i)}</button>${p.pg ? `<button class="btn line sm" data-open="${p.s}:${p.pg}">Page ${p.pg}</button>` : ""}</div></div>
+    </article>`; }).join("") : `<div class="empty">No discounts in this store’s current brochure.</div>`;
+  hydrate($("top5"));
+  // the next 100, filterable by aisle
+  const rest = R.ids.filter(i => !topSet.has(i)).slice(0, 100);
+  const A = (DATA.meta.aisles || []).filter(a => rest.some(i => P[i].c === a.slug));
+  if (dealAisle && !A.some(a => a.slug === dealAisle)) dealAisle = null;
+  $("dealAisles").innerHTML = `<button class="chip" data-da="" aria-pressed="${!dealAisle}">All ${rest.length}</button>` + A.map(a => `<button class="chip" data-da="${a.slug}" aria-pressed="${dealAisle === a.slug}">${AISLE_IC[a.slug] || ""} ${esc(a.name)} <span class="mono" style="opacity:.6">${rest.filter(i => P[i].c === a.slug).length}</span></button>`).join("");
+  const list = dealAisle ? rest.filter(i => P[i].c === dealAisle) : rest;
+  $("listTitle").textContent = R.personal ? `${rest.length} more deals for you` : `${rest.length} more deals`;
+  $("listLabel").textContent = dealSort === "smart" ? (R.personal ? "Ranked by what you buy, then by saving" : "Ranked by saving") : dealSort === "pct" ? "Biggest % off first" : dealSort === "rs" ? "Most rupees saved first" : "Lowest price first";
+  $("deals").innerHTML = list.slice(0, dealShown).map(i => { const p = P[i], pct = Math.round((p.o - p.p) / p.o * 100), w = R.why.get(i), n = rest.indexOf(i) + 6; return `
+    <div class="dl-row${w && w.kind === "wish" ? " wish" : ""}" style="--c:${sc(p.s)}"><span class="n">${n}</span>${photoHTML(i)}
+      <div class="li-main">${whyTag(w)}<span class="store-tag">${esc(STORE[p.s].name)}</span><div class="nm">${esc(p.n)}</div><div class="meta">${esc(zt(p))}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""} · <span class="${endsCls(p.s)}">${esc(endsText(p.s))}</span></div></div>
+      <div class="pr"><span class="pct">-${pct}%</span><b>${rs(p.p)}</b><s>${rs(p.o)}</s><button class="btn sm${inCart(i) ? " incart" : ""}" data-cart="${i}" data-short="1"${w && w.term ? ` data-src="${esc(w.term)}"` : ""}>${inCart(i) ? "✓ " + inCart(i) : "+ Add"}</button></div></div>`; }).join("")
+    || `<div class="empty">No more deals here.</div>`;
+  $("dealMore").hidden = list.length <= dealShown;
+  $("dealMore").textContent = `Show more deals (${list.length - dealShown} left)`;
   hydrate($("deals"));
 }
-$("modeChips").onclick = e => { const b = e.target.closest("[data-mode]"); if (!b) return; dealMode = b.dataset.mode;
+$("modeChips").onclick = e => { const b = e.target.closest("[data-mode]"); if (!b) return; dealMode = b.dataset.mode; dealShown = 30;
   if (dealMode === "you" && !dealTerms().length) toast("Add items to your shopping list to get deals picked for you");
   renderDeals(); };
-$("sortChips").onclick = e => { const b = e.target.closest("[data-sort]"); if (!b) return; dealSort = b.dataset.sort; $("sortChips").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); renderDeals(); };
+$("sortChips").onclick = e => { const b = e.target.closest("[data-sort]"); if (!b) return; dealSort = b.dataset.sort; dealShown = 30; $("sortChips").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); renderDeals(); };
+$("dealAisles").onclick = e => { const b = e.target.closest("[data-da]"); if (!b) return; dealAisle = b.dataset.da || null; dealShown = 30; renderDeals(); };
+$("dealMore").onclick = () => { dealShown += 40; renderDeals(); };
 
 /* ---------- list + plan ---------- */
 const LKEY = "kc-list";
