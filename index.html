@@ -552,6 +552,22 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .mopt .ma{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .online-note{background:#fff3c9;border:1.5px dashed #c9a227;border-radius:3px;padding:10px 12px;font-size:13.5px}
 .online-note b{color:var(--stamp)}
+/* wish list */
+.wish-ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px dashed var(--ink);border-radius:3px;padding:12px 14px;font-size:13.5px}
+.wish-ask p{margin:0;flex:1 1 260px}
+.wish-alert{background:#fff3c9;border:2px solid var(--stamp);border-radius:3px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.wish-alert h3{margin:0;font-size:16px;color:var(--stamp)}
+.wish-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 10px;align-items:center;padding:8px 0;border-top:1px dotted var(--line)}
+.wish-row .thumb{width:52px;height:52px}
+.wish-row .nm{font-weight:700}
+.wish-row .w-acts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (min-width:640px){.wish-row{grid-template-columns:52px minmax(0,1fr) auto}.wish-row .w-acts{grid-column:auto;justify-content:flex-end}}
+.wish-box{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.wish-box .w-wait{color:var(--muted)}
+.wish-box .w-on{color:var(--stamp);font-weight:700}
+.wish-x{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-decoration:underline;padding:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wish-alert{background:#3a3016}}
+:root[data-theme="dark"] .wish-alert{background:#3a3016}
 .res.online .thumb{display:grid;place-items:center;overflow:hidden}
 .res.online .thumb img{width:100%;height:100%;object-fit:contain}
 /* phones: the roll fills the screen, the counter becomes the tab bar */
@@ -604,6 +620,7 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
         <button class="chip" data-sort="cheap" aria-pressed="false">Lowest price</button>
       </div>
     </div>
+    <div class="wish-alert" id="wishAlert" hidden></div>
     <div class="only-note" data-only hidden></div>
     <div class="chips" id="dealStores"></div>
     <div class="deals" id="deals"></div>
@@ -625,6 +642,7 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
         <p class="hint" id="listHint"></p>
         <div class="only-note" data-only hidden></div>
         <div id="regulars" class="view" style="gap:8px;border-top:1px solid var(--line);padding-top:12px"></div>
+        <div class="wish-box" id="wishBox"></div>
       </div>
       <div class="view" id="plan"></div>
     </div>
@@ -789,7 +807,7 @@ const SIZE_RE = /^\d+([.,]\d+)?(kg|g|ml|l|cl|lt)$/;
 const STOP = ["de","du","la","le","les","x","and","et","of","a","au","en"];
 function prep(){ P.forEach(p => { p._n = norm(p.n); p._a = norm(`${p.n} ${p.z||""} ${p.k||""}`).replace(/[()\/,+&]/g," "); p._z = norm((p.z||"").replace(/\s/g,"")); }); }
 function hasWord(t, w){ const a = [w, ...(SYN[w]||[])]; if (w.length > 3 && w.endsWith("s")) a.push(w.slice(0,-1)); return a.some(x => new RegExp("(^|[^a-z0-9])" + x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(t)); }
-function search(q, only){
+function search(q, only, allShops){
   const toks = norm(q).replace(/[()\/,]/g," ").split(/\s+/).filter(Boolean);
   const size = toks.filter(t => SIZE_RE.test(t)).map(t => t.replace(",",".").replace(/lt$/,"l"));
   const words = toks.filter(t => !SIZE_RE.test(t) && t.length > 1 && !STOP.includes(t));
@@ -797,7 +815,7 @@ function search(q, only){
   let hits = [];
   P.forEach((p,i) => {
     if (only && p.s !== only) return;
-    if (!ON.has(p.s)) return;
+    if (!allShops && !ON.has(p.s)) return;
     if (!words.every(w => hasWord(p._a, w))) return;
     if (size.length && !size.some(s => p._z.includes(s))) return;
     hits.push({i, rel: words.filter(w => hasWord(p._n, w)).length});
@@ -1160,7 +1178,7 @@ function missingItem(r){
     : `<b>Suggested:</b> buy it ${regAtStop ? "at Winners, already on your trip" : "at one of your stops"}${pp && detour ? `. Driving to ${esc(STORE[pp.s].name)} would cost about ${rs(detour)} in fuel and time, more than the ${rs(Math.max(0, regCost - promoCost))} you'd save` : ""}.`;
   return `<div class="line-item">${photo}<div class="li-main"><div class="nm">${r.qty > 1 ? `${r.qty} × ` : ""}${esc(r.text)}</div><div class="hint">${tip}</div></div>
     <div class="li-price"><b>${goPromo ? rs(promoCost) : regCost < Infinity ? "≈ " + rs(regCost) : ""}</b></div>
-    ${opts.length ? `<div class="mopts">${opts.join("")}</div>` : ""}<div class="li-acts">${qtyCtl(r)}</div></div>`;
+    ${opts.length ? `<div class="mopts">${opts.join("")}</div>` : ""}<div class="li-acts">${qtyCtl(r)}${!pp ? wishBtn(r.text) : ""}</div></div>`;
 }
 function buildPlan(){
   const items = parseList(); saveList();
@@ -1492,7 +1510,7 @@ async function historyInit(){
       if (UID){
         HISTDB = db;
         const snap = await db.collection("data/users/" + UID).get();
-        snap.docs.forEach(d => { const v = d.data(); if (d.id === "profile") MYPROFILE = v; else if (v && v.month) MYHIST[v.month] = {cart: v.cart || [], list: v.list || []}; });
+        snap.docs.forEach(d => { const v = d.data(); if (d.id === "profile") MYPROFILE = v; else if (d.id === "wish"){ wishMerge(v && v.items); wishSave(); renderWish(); } else if (v && v.month) MYHIST[v.month] = {cart: v.cart || [], list: v.list || []}; });
         localHistSave();
       }
     }
@@ -1604,16 +1622,76 @@ $("suggList").addEventListener("click", e => {
   ta.focus(); ta.setSelectionRange(pos, pos); $("sugg").hidden = true; LIST_IS_EXAMPLE = false; saveList();
 });
 
+/* ---------- wish list ----------
+   Products the user could not find on promo. Kept per user (db: data/users/<you>/wish when signed in, else this browser).
+   When a later month's brochures (a new products.json "generated" date) have one on promo, the Deals view shows an
+   alert with the cheapest supermarket for it; "Got it" hides the alert until the next refresh. */
+const WKEY = "kc-wish";
+let WISH = [];
+function wishLoad(){ try { WISH = (JSON.parse(localStorage.getItem(WKEY) || "[]") || []).filter(w => w && w.q); } catch(e){ WISH = []; } }
+function wishSave(){ try { localStorage.setItem(WKEY, JSON.stringify(WISH)); } catch(e){}
+  if (HISTDB && UID) HISTDB.doc(`data/users/${UID}/wish`).set({items: WISH, updated: new Date().toISOString()}).catch(() => {}); }
+function wishMerge(items){ (items || []).forEach(w => { if (w && w.q && !WISH.some(x => norm(x.q) === norm(w.q))) WISH.push(w); }); }
+const wishHas = q => WISH.some(w => norm(w.q) === norm(q.trim()));
+const GEN = () => (DATA && DATA.meta && DATA.meta.generated) || "";
+function wishAdd(q){ q = q.trim(); if (!q || wishHas(q)) return;
+  WISH.push({q, added: new Date().toISOString().slice(0, 10), gen: GEN()}); wishSave(); renderWish(); }
+function wishRemove(q){ WISH = WISH.filter(w => norm(w.q) !== norm(q)); wishSave(); renderWish(); }
+/* best promo for a wish: cheapest among your chosen shops, else among all shops */
+function wishBest(w){ const all = search(w.q, null, true).filter(i => P[i].o || P[i].p); if (!all.length) return null;
+  const mine = all.filter(i => ON.has(P[i].s)); return {i: (mine.length ? mine : all)[0], n: all.length, other: !mine.length}; }
+/* "new" = on promo now, and the wish was made before this month's brochures */
+const wishNew = w => w.gen !== GEN() && wishBest(w);
+function wishBtn(q){ return wishHas(q) ? `<span class="hint">★ On your wish list</span>` : `<button class="btn line sm" data-wish="${esc(q)}">☆ Add to wish list</button>`; }
+function wishAsk(q){ return `<div class="wish-ask"><p><b>Can’t find a deal on “${esc(q)}”?</b> Add it to your wish list. When a supermarket puts it on promo in a later brochure, Ka-Ching! tells you where it is cheapest.</p>${wishBtn(q)}</div>`; }
+function wishRow(w, b, acts){ const p = P[b.i];
+  return `<div class="wish-row">${photoHTML(b.i)}<div><div class="nm">${esc(w.q)}</div>
+    <div class="hint"><span class="store-tag" style="--c:${sc(p.s)}">${esc(STORE[p.s].name)}</span> ${esc(p.n)} ${esc(p.z || "")} · <b class="mono">${rs(p.p)}</b>${p.o ? ` <s>${rs(p.o)}</s> · <span class="saving">save ${rs(p.o - p.p)}</span>` : ""}${b.n > 1 ? ` · cheapest of ${b.n} offers` : ""}${b.other ? " · not one of your chosen shops" : ""}</div></div>
+    <div class="w-acts"><button class="btn sm${inCart(b.i) ? " incart" : ""}" data-cart="${b.i}">${cartBtnLabel(b.i)}</button>${acts || ""}</div></div>`; }
+function renderWish(){
+  const box = $("wishBox"), al = $("wishAlert"); if (!box || !P) return;
+  const hot = WISH.map(w => ({w, b: wishNew(w)})).filter(x => x.b);
+  const fresh = hot.filter(x => x.w.told !== GEN());
+  if (fresh.length){
+    al.hidden = false;
+    al.innerHTML = `<h3>🔔 Your wish list: ${fresh.length} item${fresh.length > 1 ? "s are" : " is"} now on promo</h3>
+      <p class="hint" style="margin:0">Cheapest supermarket for each, from this month’s brochures.</p>`
+      + fresh.map(x => wishRow(x.w, x.b, `<button class="wish-x" data-wishrm="${esc(x.w.q)}">Remove from wish list</button>`)).join("")
+      + `<div class="row"><button class="btn sm" id="wishSeen">Got it</button><button class="btn line sm" data-go="list">See my wish list</button></div>`;
+  } else { al.hidden = true; al.innerHTML = ""; }
+  box.innerHTML = `<div class="label">☆ My wish list${WISH.length ? ` · ${WISH.length}` : ""}</div>`
+    + (WISH.length ? WISH.map(w => { const b = wishBest(w);
+        return b ? wishRow(w, b, `<button class="wish-x" data-wishrm="${esc(w.q)}">Remove</button>`).replace('<div class="hint">', '<div class="hint"><span class="w-on">On promo now</span> · ')
+          : `<div class="wish-row"><span class="thumb blank" aria-hidden="true">☆</span><div><div class="nm">${esc(w.q)}</div><div class="hint w-wait">Waiting for a deal · added ${esc(fdate(pdate(w.added)))}</div></div><div class="w-acts"><button class="wish-x" data-wishrm="${esc(w.q)}">Remove</button></div></div>`; }).join("")
+      : `<p class="hint" style="margin:0">Search for a product. If no supermarket has it on promo, tap “☆ Add to wish list” and you’ll be told when it goes on sale.</p>`)
+    + `<div class="row"><input id="wishIn" placeholder="Add a product, e.g. bovril 250g" aria-label="Add a product to your wish list" style="flex:1;min-width:0"><button class="btn line sm" id="wishAddBtn">Add</button></div>`;
+  hydrate(box); hydrate(al);
+}
+function wishNotify(){ const n = WISH.filter(w => w.told !== GEN() && wishNew(w)).length;
+  if (n) setTimeout(() => toast(`🔔 ${n} wish list item${n > 1 ? "s are" : " is"} on promo now`), 900); }
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-wish]");
+  if (a){ wishAdd(a.dataset.wish); a.outerHTML = `<span class="hint">★ On your wish list</span>`; toast("Added to your wish list. We’ll tell you when it’s on promo"); return; }
+  const r = e.target.closest("[data-wishrm]"); if (r){ wishRemove(r.dataset.wishrm); toast("Removed from your wish list"); return; }
+  if (e.target.closest("#wishSeen")){ WISH.forEach(w => { if (wishNew(w)) w.told = GEN(); }); wishSave(); renderWish(); return; }
+  if (e.target.closest("#wishAddBtn")){ const v = $("wishIn").value.trim(); if (!v) return;
+    const now = search(v).length; wishAdd(v);
+    toast(now ? `Added. It’s already on promo this month: see your wish list` : "Added to your wish list"); return; }
+  const g = e.target.closest("[data-go]"); if (g){ go(g.dataset.go); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "wishIn"){ e.preventDefault(); $("wishAddBtn").click(); } });
+
 /* ---------- search view ---------- */
 let searchStore = null;
 /* nothing on promo: show the supermarkets' regular online prices instead */
 function renderOnline(q, out){
+  const ask = wishAsk(q);
   const links = `<p class="hint">Search the shops yourself: <a href="https://www.winners.mu/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">TheShop.mu</a></p>`;
   if (!REG){ out.innerHTML = `<div class="empty">Not on promo this month. Checking the supermarkets' online shops\u2026</div>`; loadReg(); return; }
   const m = regMatches(q);
-  if (!m.length){ out.innerHTML = `<div class="empty">\u201c${esc(q)}\u201d is not on promo at any supermarket this month, and the online shops have nothing by that name either. Try a shorter word such as the brand or the product type.</div>` + links; return; }
+  if (!m.length){ out.innerHTML = ask + `<div class="empty">\u201c${esc(q)}\u201d is not on promo at any supermarket this month, and the online shops have nothing by that name either. Try a shorter word such as the brand or the product type.</div>` + links; return; }
   const shown = m.slice(0, 24);
-  out.innerHTML = `<div class="online-note"><b>Not on sale at any supermarket this month.</b> Here is the regular price from the supermarket's own online shop${m.length > 1 ? ` (${m.length} match${m.length > 1 ? "es" : ""}${m.length > 24 ? ", the 24 cheapest shown" : ""})` : ""}.</div>`
+  out.innerHTML = ask + `<div class="online-note"><b>Not on sale at any supermarket this month.</b> Here is the regular price from the supermarket's own online shop${m.length > 1 ? ` (${m.length} match${m.length > 1 ? "es" : ""}${m.length > 24 ? ", the 24 cheapest shown" : ""})` : ""}.</div>`
     + shown.map((x, k) => `<div class="res online" style="--c:var(--muted)">
       ${x.img ? `<a class="thumb" href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('blank');this.remove()"></a>` : `<span class="thumb blank" aria-hidden="true">?</span>`}
       <div class="li-main">${k === 0 ? `<span class="best">Cheapest online</span>` : ""}<span class="store-tag">${esc((REG.shops[x.shop] || {}).name || "Online shop")}</span><div class="nm">${esc(x.name)}</div>
@@ -1924,6 +2002,7 @@ function go(v, push = true){
   VIEWS.forEach(x => { $("v-" + x).hidden = x !== view; });
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.v === view));
   if (push && location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+  if (view === "deals" || view === "list") renderWish();
   if (view === "deals") renderDeals();
   if (view === "list") buildPlan();
   if (view === "search"){ renderSearch(); $("q").focus({preventScroll:true}); }
@@ -1960,6 +2039,7 @@ async function boot(){
   saveList();
   P.forEach((p, i) => KIDX.set(pkey(p), i));
   cartLoad(); cartChanged(); $("fab").classList.remove("bump");
+  wishLoad(); renderWish(); wishNotify();
   historyInit();
   go(location.hash.slice(1) || "deals", false);
   setupRefresh();
