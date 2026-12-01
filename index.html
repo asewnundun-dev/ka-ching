@@ -15,7 +15,7 @@
   --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
   --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
-  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-family-supermarket:#64748b;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#0b3d91; --s-family-supermarket:#64748b;
   --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -27,7 +27,7 @@
   --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
   --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
-  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-family-supermarket:#64748b;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#6c9bff; --s-family-supermarket:#64748b;
   --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -38,7 +38,7 @@
   --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
   --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
-  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-family-supermarket:#64748b;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#6c9bff; --s-family-supermarket:#64748b;
   --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -550,6 +550,10 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .mopt .mt{grid-column:1/2;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
 .mopt b{grid-row:1/3;grid-column:2;font-size:14px}
 .mopt .ma{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.online-note{background:#fff3c9;border:1.5px dashed #c9a227;border-radius:3px;padding:10px 12px;font-size:13.5px}
+.online-note b{color:var(--stamp)}
+.res.online .thumb{display:grid;place-items:center;overflow:hidden}
+.res.online .thumb img{width:100%;height:100%;object-fit:contain}
 /* phones: the roll fills the screen, the counter becomes the tab bar */
 @media (max-width:640px){
   main.wrap{margin:4px 6px 0;padding:20px 14px 130px;box-shadow:none}
@@ -567,9 +571,9 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
   <div class="wrap">
     <div>
       <div class="brand"><div class="coin" aria-hidden="true">Rs</div><h1>Ka-<b>Ching!</b></h1></div>
-      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 8 SUPERMARKETS ***</span>
+      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 9 SUPERMARKETS ***</span>
       <p>Every supermarket promo in Mauritius, side by side. Find the best deals, plan your monthly shop, and see exactly where to buy each item.</p>
-      <div class="hsearch"><button class="hs-box" id="hsBox" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 8 supermarkets…</span></button><button class="hs-btn" type="button" id="hsTrends" aria-label="Price trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></button></div>
+      <div class="hsearch"><button class="hs-box" id="hsBox" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 9 supermarkets…</span></button><button class="hs-btn" type="button" id="hsTrends" aria-label="Price trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></button></div>
     </div>
     <div class="hero-r"><div class="stats" id="stats"></div><div class="row" style="gap:6px;justify-content:flex-end"><button class="homechip" id="storesChip" data-pick-stores>All supermarkets</button><button class="homechip" id="homeChip" data-pick-home hidden></button></div></div>
   </div>
@@ -912,6 +916,32 @@ function setLineQty(n, qty){
 const qtyCtl = r => `<span class="qty" aria-label="Quantity of ${esc(r.text)}"><button type="button" data-ln="${r.n}" data-lq="${r.qty - 1}" aria-label="One less">\u2212</button><span aria-live="polite">${r.qty}</span><button type="button" data-ln="${r.n}" data-lq="${r.qty + 1}" aria-label="One more">+</button></span><button type="button" class="linkbtn" data-ln="${r.n}" data-lq="0">Remove</button>`;
 /* regular (non-promo) shelf prices from the online shops, for list items no brochure has */
 let REG = null;
+let REG_P = null;
+function loadReg(){
+  if (!REG_P) REG_P = fetch("regular.json").then(r => r.ok ? r.json() : null).then(R => {
+    if (!R) return null;
+    const pf = R.prefix || {};
+    R.items = R.items.map(x => x.n == null ? x : {shop: x.s, name: x.n, price: x.p, old: x.o || 0, q: x.q || "",
+      url: x.u ? (x.u.startsWith("http") ? x.u : (x.s === "w" ? pf.wu : pf.tu) + x.u) : "",
+      img: x.i ? (x.i.startsWith("http") ? x.i : pf.wi + x.i) : ""});
+    R.items.forEach(x => x._n = norm(x.name + " " + x.q));
+    REG = R;
+    if (view === "search" && $("q").value.trim()) renderSearch();
+    if (view === "list" && LAST) buildPlan();
+    return R;
+  }).catch(() => null);
+  return REG_P;
+}
+function regMatches(text){
+  if (!REG || !REG.items) return [];
+  const toks = norm(text).replace(/[()\/,]/g," ").split(/\s+/).filter(Boolean);
+  const size = toks.filter(t => SIZE_RE.test(t)).map(t => t.replace(",",".").replace(/lt$/,"l"));
+  const words = toks.filter(t => !SIZE_RE.test(t) && t.length > 1 && !STOP.includes(t) && !/^\d+$/.test(t));
+  if (!words.length) return [];
+  let hits = REG.items.filter(x => words.every(w => hasWord(x._n, w)));
+  if (size.length){ const sz = hits.filter(x => size.some(z => x._n.replace(/\s/g,"").includes(z))); if (sz.length) hits = sz; }
+  return hits.sort((a, b) => a.price - b.price);
+}
 function regFor(text){
   if (!REG || !REG.items) return null;
   const toks = norm(text).replace(/[()\/,]/g," ").split(/\s+/).filter(Boolean);
@@ -1190,7 +1220,7 @@ function loadJsPdf(){
   if (!jspdfP) jspdfP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = () => res(window.jspdf); s.onerror = rej; document.head.append(s); });
   return jspdfP;
 }
-const HEX = {"dream-price":[230,57,70],"gsr":[15,157,143],"intermart":[240,138,36],"super-u":[29,78,216],"way":[139,92,246],"kingsavers":[192,38,211],"lolo":[22,163,74],"winners":[161,98,7]};
+const HEX = {"dream-price":[230,57,70],"gsr":[15,157,143],"intermart":[240,138,36],"super-u":[29,78,216],"way":[139,92,246],"kingsavers":[192,38,211],"lolo":[22,163,74],"winners":[161,98,7],"carrefour":[11,61,145]};
 const ascii = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/[^\x20-\x7e]/g,"");
 function planModel(){
   if (!LAST) return null;
@@ -1576,12 +1606,29 @@ $("suggList").addEventListener("click", e => {
 
 /* ---------- search view ---------- */
 let searchStore = null;
+/* nothing on promo: show the supermarkets' regular online prices instead */
+function renderOnline(q, out){
+  const links = `<p class="hint">Search the shops yourself: <a href="https://www.winners.mu/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Winners online</a> \u00b7 <a href="https://theshop.mu/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">TheShop.mu</a></p>`;
+  if (!REG){ out.innerHTML = `<div class="empty">Not on promo this month. Checking the supermarkets' online shops\u2026</div>`; loadReg(); return; }
+  const m = regMatches(q);
+  if (!m.length){ out.innerHTML = `<div class="empty">\u201c${esc(q)}\u201d is not on promo at any supermarket this month, and the online shops have nothing by that name either. Try a shorter word such as the brand or the product type.</div>` + links; return; }
+  const shown = m.slice(0, 24);
+  out.innerHTML = `<div class="online-note"><b>Not on sale at any supermarket this month.</b> Here is the regular price from the supermarket's own online shop${m.length > 1 ? ` (${m.length} match${m.length > 1 ? "es" : ""}${m.length > 24 ? ", the 24 cheapest shown" : ""})` : ""}.</div>`
+    + shown.map((x, k) => `<div class="res online" style="--c:var(--muted)">
+      ${x.img ? `<a class="thumb" href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('blank');this.remove()"></a>` : `<span class="thumb blank" aria-hidden="true">?</span>`}
+      <div class="li-main">${k === 0 ? `<span class="best">Cheapest online</span>` : ""}<span class="store-tag">${esc((REG.shops[x.shop] || {}).name || "Online shop")}</span><div class="nm">${esc(x.name)}</div>
+        <div class="hint">Regular price, not a promo \u00b7 <a href="${esc(x.url)}" target="_blank" rel="noopener">see it online</a></div></div>
+      <div class="li-price"><b>${rs(x.price)}</b>${x.old && x.old > x.price ? `<s>${rs(x.old)}</s>` : ""}<button class="btn sm line" data-addname="${esc(x.name)}" style="margin-top:4px">+ Add to list</button></div></div>`).join("") + links;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-addname]"); if (!b) return;
+  const ta = $("list"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + b.dataset.addname.toLowerCase(); LIST_IS_EXAMPLE = false; saveList();
+  b.textContent = "\u2713 On your list"; b.disabled = true; toast("Added to your shopping list"); });
 function renderSearch(){
   storeChips($("searchStores"), searchStore, s => { searchStore = s; renderSearch(); });
   const q = $("q").value.trim(), out = $("results");
   if (!q){ out.innerHTML = `<div class="empty">Type a product to compare every brochure. The cheapest per kg or litre comes first.</div>`; return; }
   const hits = search(q, searchStore);
-  if (!hits.length){ out.innerHTML = `<div class="empty">Nothing matches \u201c${esc(q)}\u201d this month. Try a shorter word such as the brand or the product type.</div>`; return; }
+  if (!hits.length){ renderOnline(q, out); return; }
   out.innerHTML = `<p class="hint">${hits.length} match${hits.length>1?"es":""}${hits.length>40?" \u00b7 showing the 40 cheapest":""}</p>` + hits.slice(0,40).map((i,k) => { const p = P[i]; return `
     <div class="res${k===0?" top":""}" style="--c:${sc(p.s)}">${photoHTML(i)}
       <div class="li-main">${k===0?`<span class="best">Cheapest</span>`:""}<span class="store-tag">${esc(STORE[p.s].name)}</span><div class="nm">${esc(p.n)}</div>
@@ -1903,7 +1950,7 @@ async function boot(){
   let saved = null; try { saved = localStorage.getItem(LKEY); } catch(e){}
   $("list").value = saved ?? EXAMPLE;
   if (saved == null){ LIST_IS_EXAMPLE = true; $("listHint").textContent = "This is an example list. Replace it with yours or upload a .txt file."; }
-  try { const rg = await fetch("regular.json"); if (rg.ok){ REG = await rg.json(); REG.items.forEach(x => x._n = norm(x.name + " " + x.q)); } } catch(e){ REG = null; }
+  loadReg();
   try { const tr = await fetch("travel.json"); if (tr.ok){ const t = await tr.json(); TRAVEL_ALL = t && t.homes && Object.keys(t.hb || {}).length ? t : null; } } catch(e){ TRAVEL_ALL = null; }
   try { DATA = await (await fetch("products.json")).json(); }
   catch(e){ document.querySelector("main").innerHTML = `<div class="empty">The price list did not load. Reload the page to try again.</div>`; return; }
