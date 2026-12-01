@@ -1,0 +1,26 @@
+name: New brochure check
+# Free daily check (GitHub Actions is free for public repositories): looks at each supermarket's brochure page and
+# writes news.json, which the Ka-Ching! app reads to show "New brochure available".
+on:
+  schedule:
+    - cron: "47 1 * * *"      # 05:47 in Mauritius
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the supermarkets' websites
+        run: python3 -I tools/check_new.py tools/seen.json --news news.json
+      - name: Save the result
+        run: |
+          git config user.name "Ka-Ching"
+          git config user.email "noreply@example.com"
+          git add news.json
+          git diff --cached --quiet || git commit -m "Brochure check $(date -u +%Y-%m-%d)"
+          git push

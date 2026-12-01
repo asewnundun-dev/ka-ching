@@ -562,6 +562,9 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .news .nw.busy .btn{opacity:.6}
 .news .chk{font-size:11.5px;color:#7a6520}
 .news-flag{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:var(--stamp);color:#fff;border:0;border-radius:3px;padding:10px 14px;font:700 13.5px var(--body);cursor:pointer}
+.news-ok{grid-column:1/-1}
+.news-flag[data-go=""]{cursor:default}
+.news-flag[data-go=""]::after{content:none}
 .news-flag::after{content:"\203a";margin-left:auto;font-size:20px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .news{background:#3a3016}:root:not([data-theme="light"]) .news .nw .hint,:root:not([data-theme="light"]) .news .chk{color:#e7d38f}}
 :root[data-theme="dark"] .news{background:#3a3016}
@@ -718,7 +721,7 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 
 <main class="wrap">
   <section class="view" id="v-deals" hidden>
-    <button class="news-flag" id="newsFlag" hidden data-go="brochures"></button>
+    <button class="news-flag" id="newsFlag" hidden data-go=""></button>
     <div class="wish-alert" id="wishAlert" hidden></div>
     <div class="mk-top">
       <div><div class="label" id="dealsLabel">Picked from what you buy</div><h2 id="dealsTitle">Today’s spotlight</h2></div>
@@ -1051,6 +1054,23 @@ function tagHTML(i, R, rank){
       <span class="tz">${esc(p.z || "")}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""}</span>
       <div class="tp"><span><b>${rs(p.p)}</b><s>${rs(p.o)}</s></span><button class="add${inCart(i) ? " incart" : ""}" data-cart="${i}" data-short="1"${w && w.term ? ` data-src="${esc(w.term)}"` : ""} aria-label="Add ${esc(p.n)} to cart">${inCart(i) ? "✓" + inCart(i) : "+"}</button></div></div>
     <span class="foot"></span></article>`;
+}
+/* new brochures: news.json is written every morning by a free GitHub Actions job on the public website */
+let NEWS = null, NEWS_OWNER = false;
+async function loadNews(){
+  for (const u of ["news.json", "https://asewnundun-dev.github.io/ka-ching/news.json"]){
+    try { const r = await fetch(u, {cache: "no-store"}); if (r.ok){ const j = await r.json(); if (j && j.stores){ NEWS = j; break; } } } catch(e){}
+  }
+  drawNewsFlag(); if (window.__drawNews) window.__drawNews();
+}
+function newsItems(){ return NEWS ? Object.entries(NEWS.stores || {}).filter(([k, v]) => v && v.state === "new" && STORE[k]) : []; }
+function drawNewsFlag(){
+  const flag = $("newsFlag"); if (!flag) return; const it = newsItems();
+  flag.hidden = !it.length; if (!it.length) return;
+  const names = it.map(([k]) => STORE[k].name).join(", ");
+  flag.textContent = NEWS_OWNER ? `🆕 New brochure${it.length > 1 ? "s" : ""} out: ${names}. Fetch ${it.length > 1 ? "them" : "it"} in Brochures`
+    : `🆕 New brochure${it.length > 1 ? "s" : ""} out: ${names}. Ka-Ching! will add ${it.length > 1 ? "them" : "it"} soon`;
+  flag.dataset.go = NEWS_OWNER ? "brochures" : "";
 }
 let spotI = 0, spotT = null, spotIds = [];
 function spotShow(k){ const sl = $("spot").querySelectorAll(".sl"); if (!sl.length) return; spotI = (k + sl.length) % sl.length;
@@ -1915,7 +1935,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#wishAddBtn")){ const v = $("wishIn").value.trim(); if (!v) return;
     const now = search(v).length; wishAdd(v);
     toast(now ? `Added. It’s already on promo this month: see your wish list` : "Added to your wish list"); return; }
-  const g = e.target.closest("[data-go]"); if (g){ go(g.dataset.go); }
+  const g = e.target.closest("[data-go]"); if (g && g.dataset.go){ go(g.dataset.go); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "wishIn"){ e.preventDefault(); $("wishAddBtn").click(); } });
 
@@ -2277,7 +2297,7 @@ async function boot(){
   saveList();
   P.forEach((p, i) => KIDX.set(pkey(p), i));
   cartLoad(); cartChanged(); $("fab").classList.remove("bump");
-  wishLoad(); renderWish(); wishNotify();
+  wishLoad(); renderWish(); wishNotify(); loadNews();
   historyInit();
   go(location.hash.slice(1) || "deals", false);
   setupRefresh();
