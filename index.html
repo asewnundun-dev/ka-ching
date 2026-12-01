@@ -15,7 +15,7 @@
   --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
   --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
-  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#0b3d91; --s-family-supermarket:#64748b;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#0b3d91; --s-myfamily-grocer:#1f8a3b; --s-family-supermarket:#64748b;
   --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -27,7 +27,7 @@
   --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
   --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
-  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#6c9bff; --s-family-supermarket:#64748b;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#6c9bff; --s-myfamily-grocer:#4cc46d; --s-family-supermarket:#64748b;
   --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -38,7 +38,7 @@
   --band:#1d1b19; --band-ink:#f4efe6; --accent:#2a2622; --accent-ink:#faf6ee;
   --sticker:#ffc93c; --sticker-ink:#2b1d00; --save:#1f6b45; --warn:#c8102e; --stamp:#c8102e;
   --s-dream-price:#c8253a; --s-gsr:#0b7d72; --s-intermart:#b85f0d; --s-super-u:#1d4ed8;
-  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#6c9bff; --s-family-supermarket:#64748b;
+  --s-way:#6d3fd1; --s-kingsavers:#a21caf; --s-lolo:#15803d; --s-winners:#8a5a00; --s-carrefour:#6c9bff; --s-myfamily-grocer:#4cc46d; --s-family-supermarket:#64748b;
   --display:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --body:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -571,9 +571,9 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
   <div class="wrap">
     <div>
       <div class="brand"><div class="coin" aria-hidden="true">Rs</div><h1>Ka-<b>Ching!</b></h1></div>
-      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 9 SUPERMARKETS ***</span>
+      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 10 SUPERMARKETS ***</span>
       <p>Every supermarket promo in Mauritius, side by side. Find the best deals, plan your monthly shop, and see exactly where to buy each item.</p>
-      <div class="hsearch"><button class="hs-box" id="hsBox" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 9 supermarkets…</span></button><button class="hs-btn" type="button" id="hsTrends" aria-label="Price trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></button></div>
+      <div class="hsearch"><button class="hs-box" id="hsBox" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 10 supermarkets…</span></button><button class="hs-btn" type="button" id="hsTrends" aria-label="Price trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></button></div>
     </div>
     <div class="hero-r"><div class="stats" id="stats"></div><div class="row" style="gap:6px;justify-content:flex-end"><button class="homechip" id="storesChip" data-pick-stores>All supermarkets</button><button class="homechip" id="homeChip" data-pick-home hidden></button></div></div>
   </div>
@@ -1220,7 +1220,7 @@ function loadJsPdf(){
   if (!jspdfP) jspdfP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = () => res(window.jspdf); s.onerror = rej; document.head.append(s); });
   return jspdfP;
 }
-const HEX = {"dream-price":[230,57,70],"gsr":[15,157,143],"intermart":[240,138,36],"super-u":[29,78,216],"way":[139,92,246],"kingsavers":[192,38,211],"lolo":[22,163,74],"winners":[161,98,7],"carrefour":[11,61,145]};
+const HEX = {"dream-price":[230,57,70],"gsr":[15,157,143],"intermart":[240,138,36],"super-u":[29,78,216],"way":[139,92,246],"kingsavers":[192,38,211],"lolo":[22,163,74],"winners":[161,98,7],"carrefour":[11,61,145],"myfamily-grocer":[31,138,59]};
 const ascii = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/[^\x20-\x7e]/g,"");
 function planModel(){
   if (!LAST) return null;
