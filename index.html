@@ -552,6 +552,43 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .mopt .ma{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .online-note{background:#fff3c9;border:1.5px dashed #c9a227;border-radius:3px;padding:10px 12px;font-size:13.5px}
 .online-note b{color:var(--stamp)}
+/* ===== festive seasons (automatic, from the built-in calendar) ===== */
+.fest-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fest-banner{position:relative;overflow:hidden;border-radius:6px;padding:18px 18px 16px;color:#fff;background:var(--fb,#7a1022);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center}
+.fest-banner .fb-ic{grid-row:1/4;font-size:52px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.fest-banner h3{margin:0;font:800 clamp(20px,3.4vw,28px)/1.1 var(--display)}
+.fest-banner p{margin:0;font-size:13.5px;opacity:.92}
+.fest-banner .fb-count{display:inline-flex;gap:6px;align-items:baseline;font:800 15px var(--mono);background:#fff2;border-radius:4px;padding:3px 9px;margin-right:6px}
+.fest-banner .fb-count b{font-size:22px;color:var(--fb-acc,#ffd54a)}
+.fest-banner .fb-chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:2}
+.fest-banner .fb-chips button{border:1.5px solid #fff8;background:#fff1;color:#fff;font:700 12.5px var(--body);border-radius:999px;padding:6px 12px;cursor:pointer}
+.fest-banner .fb-chips button[aria-pressed="true"]{background:#fff;color:var(--fb,#7a1022)}
+@media (max-width:560px){.fest-banner{grid-template-columns:minmax(0,1fr)}.fest-banner .fb-ic{grid-row:auto;font-size:40px}.fest-banner .fb-chips{grid-column:1}}
+.fest-shelf .shelf-h h3{color:var(--fb,#7a1022)}
+.why.fest{background:var(--fb,#7a1022);color:#fff}
+/* Christmas */
+body.fest-christmas{--fb:#a3132c;--fb-acc:#ffd54a}
+body.fest-christmas .fest-banner{background:radial-gradient(circle at 92% 10%,#fff3 0 2px,transparent 3px) 0 0/38px 38px,radial-gradient(circle at 30% 60%,#fff2 0 1.5px,transparent 2.5px) 0 0/52px 52px,linear-gradient(135deg,#a3132c,#6e0c1d 60%,#0f5132)}
+body.fest-christmas .fest-deco::before{content:"";position:absolute;left:0;right:0;top:0;height:26px;background:radial-gradient(circle at 12px 16px,#ff4d4d 0 5px,transparent 6px),radial-gradient(circle at 36px 18px,#ffd54a 0 5px,transparent 6px),radial-gradient(circle at 60px 16px,#4ade80 0 5px,transparent 6px),radial-gradient(circle at 84px 18px,#60a5fa 0 5px,transparent 6px);background-size:96px 26px;animation:twinkle 2.4s steps(2) infinite}
+body.fest-christmas .fest-deco::after{content:"";position:absolute;left:0;right:0;top:4px;height:16px;border-bottom:2px solid #2f6b3a;border-radius:0 0 50% 50%/0 0 100% 100%;background:none;opacity:.8;-webkit-mask:linear-gradient(90deg,#000 0 100%);transform:scaleX(1.02)}
+body.fest-christmas .fest-deco i{position:absolute;top:-10px;color:#fff;opacity:.75;font-size:12px;animation:snow linear infinite}
+@keyframes snow{to{transform:translateY(260px) rotate(180deg)}}
+@keyframes twinkle{50%{filter:brightness(1.6) saturate(1.3)}}
+@media (prefers-reduced-motion:reduce){body.fest-christmas .fest-deco::before,body.fest-christmas .fest-deco i{animation:none}}
+body.fest-christmas .coin{background:radial-gradient(circle at 50% 120%,#c8102e 0 60%,#a3132c 61%);color:#fff}
+body.fest-christmas .coin::after{content:"";position:absolute;top:-14px;left:8px;width:34px;height:22px;background:linear-gradient(160deg,#c8102e 0 70%,transparent 71%);border-radius:60% 40% 0 0;box-shadow:0 18px 0 -12px #fff}
+body.fest-christmas .coin{position:relative}
+/* New Year */
+body.fest-newyear{--fb:#1e1b4b;--fb-acc:#fde047}
+body.fest-newyear .fest-banner{background:radial-gradient(circle at 85% 20%,#fde04755 0 3px,transparent 4px) 0 0/60px 60px,linear-gradient(135deg,#1e1b4b,#312e81)}
+/* other festivals: colour only */
+body.fest-divali{--fb:#b45309;--fb-acc:#fde68a} body.fest-divali .fest-banner{background:radial-gradient(circle at 90% 20%,#fde68a55 0 4px,transparent 5px) 0 0/44px 44px,linear-gradient(135deg,#b45309,#7c2d12)}
+body.fest-eid{--fb:#065f46;--fb-acc:#fde68a} body.fest-eid .fest-banner{background:linear-gradient(135deg,#065f46,#064e3b)}
+body.fest-cny{--fb:#b91c1c;--fb-acc:#fbbf24} body.fest-cny .fest-banner{background:linear-gradient(135deg,#b91c1c,#7f1d1d)}
+body.fest-easter{--fb:#7c3aed;--fb-acc:#fde68a} body.fest-easter .fest-banner{background:linear-gradient(135deg,#7c3aed,#db2777)}
+body.fest-love{--fb:#be185d;--fb-acc:#fecdd3} body.fest-love .fest-banner{background:linear-gradient(135deg,#be185d,#9d174d)}
+body.fest-school{--fb:#1d4ed8;--fb-acc:#fde047} body.fest-school .fest-banner{background:linear-gradient(135deg,#1d4ed8,#1e3a8a)}
+body.fest-hindu{--fb:#c2410c;--fb-acc:#fde68a} body.fest-hindu .fest-banner{background:linear-gradient(135deg,#c2410c,#9a3412)}
 /* new-brochure alerts (owner only) */
 .news{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;background:#fff3c9;border:2px solid var(--stamp);border-radius:3px;padding:12px 14px}
 .news h3{margin:0;font:800 15px var(--display);color:var(--stamp)}
@@ -697,10 +734,11 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 
 <header class="hero">
   <div class="confetti" aria-hidden="true" id="confetti"></div>
+  <div class="fest-deco" aria-hidden="true" id="festDeco"></div>
   <div class="wrap">
     <div>
       <div class="brand"><div class="coin" aria-hidden="true">Rs</div><h1>Ka-<b>Ching!</b></h1></div>
-      <span class="till-line" aria-hidden="true">*** PROMO RECEIPT · 10 SUPERMARKETS ***</span>
+      <span class="till-line" aria-hidden="true" id="tillLine">*** PROMO RECEIPT · 10 SUPERMARKETS ***</span>
       <p>Every supermarket promo in Mauritius, side by side. Find the best deals, plan your monthly shop, and see exactly where to buy each item.</p>
       <div class="hsearch"><button class="hs-box" id="hsBox" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 10 supermarkets…</span></button><button class="hs-btn" type="button" id="hsTrends" aria-label="Price trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></button></div>
     </div>
@@ -731,6 +769,7 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
       </div>
     </div>
     <div class="only-note" data-only hidden></div>
+    <section class="fest-banner" id="festBanner" hidden aria-live="polite"></section>
     <div class="mk-hero">
       <div class="spot" id="spot" aria-roledescription="carousel" aria-label="Top 5 deals"></div>
       <aside class="tally" id="tally" aria-label="Your top 5 on one receipt"></aside>
@@ -900,11 +939,26 @@ function loadImg(url){
   return imgCache.get(url);
 }
 const pageUrl = (slug, pg) => `brochures/${slug}/${String(pg).padStart(3,"0")}.webp`;
+/* pages may be packed two per file (pack_pages.py): page k is in d<ceil(k/2)>, at x = half * pw */
+function pageImg(slug, pg){
+  const st = STORE[slug];
+  if (!st || !st.pack) return loadImg(pageUrl(slug, pg)).then(im => ({im, x: 0, y: 0, w: im.width, h: im.height}));
+  return loadImg(`brochures/${slug}/d${String(Math.ceil(pg / 2)).padStart(3, "0")}.webp`)
+    .then(im => ({im, x: ((pg - 1) % 2) * st.pw, y: 0, w: st.pw, h: (st.hs && st.hs[pg - 1]) || im.height}));
+}
+const pageSrcCache = new Map();
+function pageSrc(slug, pg){
+  if (!STORE[slug] || !STORE[slug].pack) return Promise.resolve(pageUrl(slug, pg));
+  const k = slug + ":" + pg;
+  if (!pageSrcCache.has(k)) pageSrcCache.set(k, pageImg(slug, pg).then(r => { const c = document.createElement("canvas"); c.width = r.w; c.height = r.h;
+    c.getContext("2d").drawImage(r.im, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); return c.toDataURL("image/jpeg", .88); }).catch(() => ""));
+  return pageSrcCache.get(k);
+}
 function crop(i, size = 320){
   const p = P[i]; if (!p || !p.ph || !p.pg) return Promise.resolve(null);
   const key = i + ":" + size;
-  if (!cropCache.has(key)) cropCache.set(key, loadImg(pageUrl(p.s, p.pg)).then(im => {
-    const f = im.width / 900; let [x0,y0,x1,y1] = p.ph.map(v => v * f); x1 = Math.min(x1, im.width); y1 = Math.min(y1, im.height);
+  if (!cropCache.has(key)) cropCache.set(key, pageImg(p.s, p.pg).then(({im, x, y, w: pw, h: ph}) => {
+    const f = pw / 900; let [x0,y0,x1,y1] = p.ph.map(v => v * f); x1 = Math.min(x1, pw); y1 = Math.min(y1, ph); x0 += x; x1 += x; y0 += y; y1 += y;
     const w = x1 - x0, h = y1 - y0; if (w < 20 || h < 20) return null;
     const s = Math.min(size / Math.max(w, h), 2), c = document.createElement("canvas");
     c.width = Math.round(w * s); c.height = Math.round(h * s);
@@ -970,7 +1024,7 @@ function lightbox(i){
     ${(a => a ? `<div class="alt-note" style="--c:${sc(P[a.j].s)}">Cheaper at <b>${esc(STORE[P[a.j].s].name)}</b>: ${esc(P[a.j].n)} ${esc(P[a.j].z || "")}, ${rs(P[a.j].p)} \u00b7 save about ${rs(a.save)} <button class="btn sm" data-zoom="${a.j}">See it</button></div>` : "")(cheaperAlt(i))}
     <div class="row"><button class="btn sm" data-cart="${i}">${cartBtnLabel(i)}</button><button class="btn line sm" data-add="${i}">+ List</button>${p.pg?`<button class="btn line sm" data-open="${p.s}:${p.pg}">See brochure page ${p.pg}</button>`:""}<button class="btn ghost sm" data-close>Close</button></div></div></div>`;
   lb.hidden = false;
-  crop(i, 700).then(u => { const im = $("lbImg"); if (u && im) im.src = u; else if (im && p.pg) im.src = pageUrl(p.s, p.pg); });
+  crop(i, 700).then(u => { const im = $("lbImg"); if (u && im) im.src = u; else if (im && p.pg) pageSrc(p.s, p.pg).then(u => { if (u) im.src = u; }); });
   lb.querySelector("[data-close]").focus();
 }
 $("lb").addEventListener("click", e => { if (e.target.id === "lb" || e.target.closest("[data-close]")){ $("lb").hidden = true; try { if ($("lb").querySelector(".picker")) sessionStorage.setItem("kc-pk-skip", "1"); } catch(x){} } });
@@ -1019,10 +1073,14 @@ function rankDeals(){
       if (r){ rel.set(i, r); if (w) why.set(i, w); } });
   }
   const pct = i => (P[i].o - P[i].p) / P[i].o, save = i => P[i].o - P[i].p;
-  const smart = i => 100 * Math.min(pct(i), .7) + Math.min(save(i), 400) / 20 + (rel.get(i) || 0) + (P[i].ph ? 6 : 0) + (P[i].f ? 3 : 0);
+  // festive season: festive products get a boost and a label (unless something personal already explains them)
+  if (FESTIVAL) P.forEach((p, i) => { if (!ok(i)) return; const g = festGroupOf(i); if (g < 0) return;
+    const w0 = why.get(i); if (!w0 || w0.kind === "aisle" || w0.kind === "brand") why.set(i, {why: `${FESTIVAL.ic} ${FESTIVAL.groups[g][0].replace(/^\S+\s/, "")}`, kind: "fest"}); });
+  const festB = i => FESTIVAL && festGroupOf(i) >= 0 ? (FESTIVAL.left <= 14 ? 30 : 20) : 0;
+  const smart = i => 100 * Math.min(pct(i), .7) + Math.min(save(i), 400) / 20 + (rel.get(i) || 0) + festB(i) + (P[i].ph ? 6 : 0) + (P[i].f ? 3 : 0);
   const key = dealSort === "pct" ? pct : dealSort === "rs" ? save : dealSort === "cheap" ? (i => -P[i].p) : smart;
   let ids = P.map((p, i) => i).filter(ok);
-  if (!personal) ids = ids.filter(i => P[i].f || pct(i) >= .25);
+  if (!personal) ids = ids.filter(i => P[i].f || pct(i) >= .25 || (FESTIVAL && festGroupOf(i) >= 0));
   ids.sort((a, b) => key(b) - key(a));
   // one card per product: same-product group or same name at the same shop
   const seen = new Set(), out = [];
@@ -1034,7 +1092,7 @@ function rankDeals(){
   const mine = i => { const w = why.get(i); return w && (w.kind === "wish" || w.kind === "list" || w.kind === "reg"); };
   return {ids: first.concat(later), why, personal, nPersonal: out.filter(mine).length, mine};
 }
-function whyTag(w){ if (!w) return ""; const ic = w.kind === "wish" ? "★" : w.kind === "list" ? "✓" : w.kind === "reg" ? "↻" : "♥";
+function whyTag(w){ if (!w) return ""; const ic = w.kind === "wish" ? "★" : w.kind === "list" ? "✓" : w.kind === "reg" ? "↻" : w.kind === "fest" ? "" : "♥";
   const t = w.kind === "list" ? `On your list: ${w.term}` : w.kind === "reg" ? `${w.why}: ${w.term}` : w.why;
   return `<span class="why ${w.kind}" title="${esc(t)}">${ic} ${esc(t)}</span>`; }
 /* the clean cut-out of a product (sprite sheet built by cutouts.py); falls back to the brochure crop */
@@ -1054,6 +1112,91 @@ function tagHTML(i, R, rank){
       <span class="tz">${esc(p.z || "")}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""}</span>
       <div class="tp"><span><b>${rs(p.p)}</b><s>${rs(p.o)}</s></span><button class="add${inCart(i) ? " incart" : ""}" data-cart="${i}" data-short="1"${w && w.term ? ` data-src="${esc(w.term)}"` : ""} aria-label="Add ${esc(p.n)} to cart">${inCart(i) ? "✓" + inCart(i) : "+"}</button></div></div>
     <span class="foot"></span></article>`;
+}
+/* ===== festive seasons: built-in Mauritius calendar; the app switches theme and deals by itself ===== */
+const FEST = [
+  // key, theme, name, emoji, dates (YYYY-MM-DD, several years), days before to start, days after to keep, groups: [label, regex]
+  {key: "christmas", theme: "christmas", name: "Christmas", ic: "🎄", dates: ["2026-12-25", "2027-12-25", "2028-12-25"], before: 40, after: 1,
+   say: "Trees, decorations, gifts and the Christmas table, at the best price on the island.",
+   groups: [["🎄 Tree & decorations", /\b(sapin|xmas|christmas|noel|guirlande|garland|decor|deco|bauble|boules? de noel|creche|crib|tinsel|fairy lights?|lumineu|santa|pere noel|nativity|christmas tree|ornament)\b/],
+            ["🍫 Chocolates & sweets", /\b(chocolat|chocolate|ferrero|lindt|celebrations|kinder|advent|avent|calendrier|pralin|truffe|nougat|calisson|bonbon|candy|quality street|raffaello|after eight|biscuits? tin|cookies au beurre|danish butter|panettone|buche|stollen)\b/],
+            ["🍗 Christmas table", /\b(dinde|turkey|saumon fume|smoked salmon|foie gras|gigot|leg of lamb|jambon|ham|chapon|pintade|champagne|sparkling|petillant|mousseux|vin|wine|cake|gateau|fruit cake|bouchee|feuillete|aperitif|olives|cranberr|canneberge)\b/],
+            ["🎁 Gifts & toys", /\b(jouet|toy|toys|lego|poupee|doll|puzzle|game|jeu|peluche|plush|coffret|gift|cadeau|parfum|perfume|eau de toilette|set)\b/]]},
+  {key: "newyear", theme: "newyear", name: "New Year", ic: "🎆", dates: ["2027-01-01", "2028-01-01"], before: 6, after: 1,
+   say: "Party snacks, drinks and the New Year’s Eve table.",
+   groups: [["🥂 Drinks", /\b(sparkling|petillant|champagne|mousseux|soft drink|soda|cola|juice|jus|tonic|beer|biere|wine|vin)\b/],
+            ["🍿 Party snacks", /\b(chips|crisps|snack|popcorn|peanut|cacahuete|cashew|nuts|crackers|dip|olives|biscuit)\b/],
+            ["🍗 Party table", /\b(chicken|poulet|lamb|agneau|sausage|saucisse|brochette|skewer|cake|gateau|ice cream|glace|pizza)\b/]]},
+  {key: "school", theme: "school", name: "Back to school", ic: "🎒", dates: ["2027-01-11", "2028-01-10"], before: 14, after: 6,
+   say: "Exercise books, pens, bags and lunch-box snacks.",
+   groups: [["✏️ Stationery", /\b(exercise book|cahier|pen|stylo|pencil|crayon|colou?r|eraser|ruler|scissors|glue|stationery|notebook)\b/],
+            ["🎒 Bags & bottles", /\b(school bag|cartable|backpack|lunch ?box|bottle|gourde)\b/],
+            ["🧃 Lunch-box", /\b(juice|jus|biscuit|cookie|cracker|cheese portion|yoghurt|yaourt|chips|cereal bar)\b/]]},
+  {key: "cny", theme: "cny", name: "Chinese Spring Festival", ic: "🧧", dates: ["2027-02-06", "2028-01-26"], before: 14, after: 1,
+   say: "Noodles, sauces, cakes and treats for the Spring Festival.",
+   groups: [["🍜 Noodles & sauces", /\b(noodle|nouille|mine|soy|soja|oyster|huitre|sauce|rice vinegar|wanton|dumpling|spring roll)\b/],
+            ["🍰 Cakes & sweets", /\b(cake|gateau|biscuit|sweet|candy|bonbon|nougat|sesame)\b/]]},
+  {key: "valentine", theme: "love", name: "Valentine’s Day", ic: "💝", dates: ["2027-02-14", "2028-02-14"], before: 10, after: 0,
+   say: "Chocolates, perfumes and little gifts.",
+   groups: [["🍫 Chocolates", /\b(chocolat|chocolate|pralin|ferrero|lindt|raffaello)\b/], ["🌹 Gifts", /\b(parfum|perfume|eau de|coffret|gift|rose|bijou)\b/]]},
+  {key: "shivaratri", theme: "hindu", name: "Maha Shivaratri", ic: "🕉️", dates: ["2027-03-06", "2028-02-23"], before: 10, after: 0,
+   say: "Milk, fruit and vegetarian staples for the pilgrimage.",
+   groups: [["🥛 Milk & fruit", /\b(milk|lait|fruit|banana|banane|apple|pomme)\b/], ["🍚 Vegetarian staples", /\b(dholl|dal|lentil|lentille|rice|riz|ghee|flour|farine|oil|huile|sugar|sucre)\b/]]},
+  {key: "eid", theme: "eid", name: "Eid ul-Fitr", ic: "🌙", dates: ["2027-03-10", "2028-02-27"], before: 14, after: 1,
+   say: "Dates, vermicelli, rice, meat and spices for the feast (date depends on the moon).",
+   groups: [["🌴 Dates & sweets", /\b(dates?|dattes?|vermicelli|vermicelle|condensed|condense|sugar|sucre|almond|amande|pistach|raisin)\b/],
+            ["🍛 Biryani & meat", /\b(basmati|rice|riz|lamb|agneau|mutton|mouton|beef|boeuf|chicken|poulet|biryani|masala|spice|epice|ghee|yoghurt|yaourt)\b/]]},
+  {key: "easter", theme: "easter", name: "Easter", ic: "🐣", dates: ["2027-03-28", "2028-04-16"], before: 14, after: 1,
+   say: "Chocolate eggs and the Easter lunch.",
+   groups: [["🥚 Chocolate eggs", /\b(egg|oeuf|lapin|bunny|chocolat|chocolate|kinder)\b/], ["🍗 Easter lunch", /\b(lamb|agneau|gigot|chicken|poulet|ham|jambon|cake|gateau)\b/]]},
+  {key: "mothers", theme: "love", name: "Mother’s Day", ic: "💐", dates: ["2027-05-30", "2028-05-28"], before: 12, after: 0,
+   say: "Perfumes, flowers, chocolates and gifts for mum.",
+   groups: [["🎁 Gifts", /\b(parfum|perfume|eau de|coffret|gift|cream|creme|lotion|bijou)\b/], ["🍫 Chocolates", /\b(chocolat|chocolate|pralin|ferrero|lindt)\b/]]},
+  {key: "fathers", theme: "school", name: "Father’s Day", ic: "👔", dates: ["2027-06-20", "2028-06-18"], before: 10, after: 0,
+   say: "Gifts, grooming and treats for dad.",
+   groups: [["🎁 Gifts & grooming", /\b(razor|rasoir|after ?shave|deodorant|deo|parfum|perfume|coffret|gift|tool|outil|drill)\b/]]},
+  {key: "ganesh", theme: "hindu", name: "Ganesh Chaturthi", ic: "🌸", dates: ["2027-09-04", "2028-08-23"], before: 10, after: 0,
+   say: "Sweets, ghee, flour and offerings.",
+   groups: [["🍬 Sweets", /\b(sugar|sucre|ghee|condensed|condense|flour|farine|semoule|coconut|coco|cardamom|elaiti)\b/]]},
+  {key: "divali", theme: "divali", name: "Divali", ic: "🪔", dates: ["2027-10-29", "2028-10-17"], before: 21, after: 1,
+   say: "Flour, ghee, oil, sugar and sweets for gato zarico, and lamps for the festival of light.",
+   groups: [["🍬 Sweet-making", /\b(flour|farine|ghee|sugar|sucre|condensed|condense|semoule|semolina|cardamom|elaiti|coconut|coco|oil|huile|milk powder|lait en poudre)\b/],
+            ["🪔 Lamps & home", /\b(lamp|lampe|diya|candle|bougie|lights?|guirlande|decor|deco)\b/]]},
+];
+const dayMs = 864e5, today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+/* the active festival: within its window (start = date - before, end = date + after); the nearest one wins */
+function activeFest(){
+  const t = today(); let best = null;
+  FEST.forEach(f => f.dates.forEach(ds => { const d = new Date(ds + "T00:00:00"), left = Math.round((d - t) / dayMs);
+    if (left <= f.before && left >= -f.after && (!best || Math.abs(left) < Math.abs(best.left))) best = {...f, day: d, left}; }));
+  try { const q = new URLSearchParams(location.search).get("fest"); if (q){ const f = FEST.find(x => x.key === q); if (f) best = {...f, day: new Date(f.dates[0] + "T00:00:00"), left: Math.round((new Date(f.dates[0] + "T00:00:00") - t) / dayMs)}; } } catch(e){}
+  return best;
+}
+let FESTIVAL = null, festGroup = null;
+function festGroupOf(i){ if (!FESTIVAL) return -1; const p = P[i], t = " " + p._a + " ";
+  for (let g = 0; g < FESTIVAL.groups.length; g++) if (FESTIVAL.groups[g][1].test(t)) return g;
+  if (FESTIVAL.key === "christmas" && p.c === "seasonal-toys" && !/\b(pool|piscine|tent|tente|bbq|barbecue|garden|jardin)\b/.test(t)) return 3;
+  return -1; }
+function festInit(){
+  FESTIVAL = activeFest();
+  document.body.classList.forEach(c => { if (c.startsWith("fest-")) document.body.classList.remove(c); });
+  const deco = $("festDeco"), till = $("tillLine");
+  if (!FESTIVAL){ deco.innerHTML = ""; return; }
+  document.body.classList.add("fest-" + FESTIVAL.theme);
+  if (FESTIVAL.theme === "christmas" && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    deco.innerHTML = Array.from({length: 22}, (_, k) => `<i style="left:${(k * 47) % 100}%;animation-duration:${7 + (k * 13) % 9}s;animation-delay:-${(k * 7) % 9}s;font-size:${9 + (k * 5) % 9}px">❄</i>`).join("");
+  const n = FESTIVAL.left;
+  if (till) till.textContent = `*** ${FESTIVAL.ic} ${FESTIVAL.name.toUpperCase()} ${n > 1 ? `IN ${n} DAYS` : n === 1 ? "IS TOMORROW" : n === 0 ? "IS TODAY" : "SAVINGS"} · 10 SUPERMARKETS ***`;
+}
+function renderFestBanner(ids){
+  const el = $("festBanner"); if (!FESTIVAL){ el.hidden = true; return; }
+  const n = FESTIVAL.left, counts = FESTIVAL.groups.map((g, k) => ids.filter(i => festGroupOf(i) === k).length);
+  const tot = counts.reduce((a, b) => a + b, 0);
+  el.hidden = false;
+  el.innerHTML = `<span class="fb-ic" aria-hidden="true">${FESTIVAL.ic}</span>
+    <h3>${n > 0 ? `${esc(FESTIVAL.name)} is coming` : n === 0 ? `Happy ${esc(FESTIVAL.name)}!` : `${esc(FESTIVAL.name)} deals`}</h3>
+    <p>${n > 0 ? `<span class="fb-count"><b>${n}</b> day${n > 1 ? "s" : ""} to go</span>` : ""}${tot} festive deal${tot !== 1 ? "s" : ""} in this month’s brochures. ${esc(FESTIVAL.say)}</p>
+    <div class="fb-chips">${FESTIVAL.groups.map((g, k) => counts[k] ? `<button data-fg="${k}" aria-pressed="${festGroup === k}">${esc(g[0])} <span style="opacity:.75">${counts[k]}</span></button>` : "").join("")}</div>`;
 }
 /* new brochures: news.json is written every morning by a free GitHub Actions job on the public website */
 let NEWS = null, NEWS_OWNER = false;
@@ -1088,6 +1231,9 @@ function renderDeals(){
   const tryAdd = i => { if (top.length >= 5) return; const w = R.why.get(i), k = w && w.term ? norm(w.term) : "~" + i, n = P[i]._n.split(/\s+/).slice(0, 2).join(" ");
     if (used.has(k) || nm.has(n)) return; used.add(k); nm.add(n); top.push(i); };
   cand.filter(i => (R.why.get(i) || {}).kind === "wish").forEach(tryAdd);
+  // in season: one festive spotlight per festive category (decorations, sweets, table...), up to 3
+  if (FESTIVAL){ const groups = Math.min(3, FESTIVAL.groups.length);
+    for (let g = 0; g < groups && top.length < 5; g++){ const i = cand.find(i => good(i) && festGroupOf(i) === g && !top.includes(i)); if (i != null) tryAdd(i); } }
   cand.filter(i => R.mine(i) && good(i)).forEach(tryAdd);
   cand.filter(i => R.mine(i)).forEach(tryAdd);
   cand.filter(good).forEach(tryAdd);
@@ -1119,6 +1265,10 @@ function renderDeals(){
   const fresh = R.ids.filter(i => !topSet.has(i) && P[i].cx);
   const uniq = (arr, n) => { const out = [], k = new Set(); for (const i of arr){ const key = P[i]._n.split(/\s+/).slice(0, 3).join(" "); if (k.has(key)) continue; k.add(key); out.push(i); if (out.length >= n) break; } return out; };
   const shelves = [];
+  renderFestBanner(R.ids);
+  if (FESTIVAL){ const fi = fresh.filter(i => { const g = festGroupOf(i); return g >= 0 && (festGroup == null || g === festGroup); });
+    const pick = uniq(fi, 24);
+    if (pick.length) shelves.push({h: `${FESTIVAL.ic} ${festGroup != null ? FESTIVAL.groups[festGroup][0].replace(/^\S+\s/, "") : FESTIVAL.name + " picks"}`, sub: festGroup != null ? "Tap the category again to see all festive deals" : `Ranked for you \u00b7 ${FESTIVAL.left > 0 ? FESTIVAL.left + " days to " + FESTIVAL.name : FESTIVAL.name}`, ids: pick, cls: "fest-shelf"}); }
   const wishOn = uniq(fresh.filter(i => (R.why.get(i) || {}).kind === "wish"), 14);
   if (wishOn.length) shelves.push({h: "★ From your wish list", sub: "You asked us to watch these. They’re on promo now.", ids: wishOn});
   const yours = uniq(fresh.filter(i => { const w = R.why.get(i); return w && (w.kind === "list" || w.kind === "reg"); }), 16);
@@ -1129,7 +1279,7 @@ function renderDeals(){
   if (half.length) shelves.push({h: "🔥 Half price or better", sub: "50% off and more", ids: half});
   const bigRs = uniq(fresh.slice().sort((a, b) => (P[b].o - P[b].p) - (P[a].o - P[a].p)), 16);
   shelves.push({h: "💰 Biggest rupee savings", sub: "The most money back in your pocket", ids: bigRs});
-  $("shelves").innerHTML = shelves.map(sh => `<section class="shelf"><div class="shelf-h"><h3>${sh.h}</h3><span class="hint">${esc(sh.sub)}</span></div>
+  $("shelves").innerHTML = shelves.map(sh => `<section class="shelf ${sh.cls || ""}"><div class="shelf-h"><h3>${sh.h}</h3><span class="hint">${esc(sh.sub)}</span></div>
     <div class="rail" tabindex="0" aria-label="${esc(sh.h)}">${sh.ids.map(i => tagHTML(i, R)).join("")}</div><div class="shelf-edge"></div></section>`).join("");
   hydrate($("shelves")); hydrate($("spot"));
   // ---- the Ka-Ching! 100 ----
@@ -1146,6 +1296,7 @@ function renderDeals(){
   hydrate($("deals"));
 }
 document.addEventListener("click", e => {
+  const fg = e.target.closest("[data-fg]"); if (fg){ const k = +fg.dataset.fg; festGroup = festGroup === k ? null : k; renderDeals(); document.querySelector(".fest-shelf")?.scrollIntoView({behavior: "smooth", block: "start"}); return; }
   const a = e.target.closest("[data-sp]"); if (a){ spotShow(spotI + +a.dataset.sp); spotAuto(); return; }
   const g = e.target.closest("[data-sp-go]"); if (g){ spotShow(+g.dataset.spGo); spotAuto(); return; }
   if (e.target.closest("#addTop5")){ spotIds.forEach(i => { if (!inCart(i)) cartAdd(i, 1, true); }); cartChanged(); renderDeals(); toast("Top 5 added · forecast " + rs(cartGroups().total)); }
@@ -2068,9 +2219,10 @@ function renderBrochure(){
   const s = STORE[brStore], n = s.pages; brPage = Math.max(1, Math.min(n, brPage));
   $("brTitle").textContent = `${s.name} brochure`; $("brValid").textContent = s.end ? "Promo " + endsText(s.slug, true) : (s.validity || "");
   $("brOrig").href = s.url; document.querySelector(".viewer").style.setProperty("--c", sc(brStore));
-  const im = $("page"); im.src = pageUrl(brStore, brPage); im.alt = `${s.name} brochure, page ${brPage} of ${n}`;
+  const im = $("page"), want = brStore + ":" + brPage; im.dataset.want = want;
+  pageSrc(brStore, brPage).then(u => { if (im.dataset.want === want && u) im.src = u; }); im.alt = `${s.name} brochure, page ${brPage} of ${n}`;
   $("pageNo").textContent = `Page ${brPage} of ${n}`; $("prev").disabled = brPage <= 1; $("next").disabled = brPage >= n;
-  if (n > 1) loadImg(pageUrl(brStore, Math.min(n, brPage+1)));
+  if (n > 1) pageSrc(brStore, Math.min(n, brPage+1));
   const strip = $("strip"), cols = 10;
   if (strip.dataset.s !== brStore){
     strip.dataset.s = brStore;
@@ -2283,7 +2435,7 @@ function confetti(){
 }
 
 async function boot(){
-  confetti();
+  confetti(); festInit();
   let saved = null; try { saved = localStorage.getItem(LKEY); } catch(e){}
   $("list").value = saved ?? EXAMPLE;
   if (saved == null){ LIST_IS_EXAMPLE = true; $("listHint").textContent = "This is an example list. Replace it with yours or upload a .txt file."; }
