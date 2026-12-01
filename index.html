@@ -552,36 +552,103 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 .mopt .ma{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .online-note{background:#fff3c9;border:1.5px dashed #c9a227;border-radius:3px;padding:10px 12px;font-size:13.5px}
 .online-note b{color:var(--stamp)}
-/* deals page: top 5 + 100 */
-.top5{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:12px}
-.top5 .deal:first-child{grid-row:1/3}
-.top5 .deal:first-child .ph{aspect-ratio:auto;flex:1 1 0;min-height:240px}
-.top5 .deal .body{flex:0 0 auto;align-content:start}
-.top5 .deal:first-child .nm{font-size:16px}
-.top5 .deal:first-child .priceline b{font-size:28px}
-.top5 .deal:first-child .off{width:76px;height:76px;font-size:24px}
-.top5 .deal:not(:first-child) .ph{aspect-ratio:4/3}
-.top5 .deal:not(:first-child) .body{gap:3px}
-@media (max-width:760px){.top5{grid-template-columns:repeat(2,minmax(0,1fr))}.top5 .deal:first-child{grid-column:1/-1;grid-row:auto}.top5 .deal:first-child .ph{min-height:0;flex:none;aspect-ratio:4/3}}
-.top5 .rank{font-size:13px;padding:3px 9px}
-.why{display:inline-flex;align-items:center;gap:4px;align-self:start;background:color-mix(in srgb,var(--sticker) 40%,var(--card));color:var(--ink);font:700 11px var(--body);border-radius:4px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== deals page: the Ka-Ching! market ===== */
+#v-deals>*{min-width:0;max-width:100%}
+#v-deals .aisle-chips,#v-deals #dealStores{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+#v-deals .aisle-chips .chip,#v-deals #dealStores .chip{flex:none}
+.mk-hero>*{min-width:0}
+.tag .ph-none{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:10px;text-align:center;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 7%,#fff) 0 10px,#fff 10px 20px);border-radius:4px;font:700 12px/1.25 var(--body);text-transform:uppercase;color:#2a2622}
+.tag .ph-none small{font:600 10.5px var(--mono);color:#8a8278;text-transform:none}
+.cx{display:block;background-color:#fff;background-repeat:no-repeat;mix-blend-mode:multiply}
+.mk-top,.mk-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
+.mk-top h2,.mk-head h2{font-size:clamp(22px,4vw,30px);font-weight:800}
+.mk-head{margin-top:18px;border-top:2px dashed var(--line);padding-top:18px}
+.mk-hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:stretch}
+@media (max-width:820px){.mk-hero{grid-template-columns:minmax(0,1fr)}}
+/* spotlight */
+.spot{position:relative;border-radius:6px;overflow:hidden;background:var(--counter,#1d1b19);color:#fff;min-height:380px;outline-offset:3px}
+.spot .sl{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.spot .sl.on{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.spot .sl{transition:none}}
+.spot .stage-l{position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,#fff 0 46%,color-mix(in srgb,var(--c) 30%,#fff) 46.5% 52%,transparent 52.5%),repeating-conic-gradient(from 0deg at 50% 55%,color-mix(in srgb,var(--c) 85%,#000) 0 7.5deg,var(--c) 7.5deg 15deg)}
+.spot .stage-l .cx{width:72%;aspect-ratio:1;border-radius:50%;margin-top:10%;mix-blend-mode:normal;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
+.spot .stage-l .thumb{width:62%;height:auto;aspect-ratio:1;margin-top:10%;border-radius:50%}
+.spot .rk{position:absolute;top:14px;left:14px;background:#fff;color:#1d1b19;font:800 13px var(--mono);padding:4px 10px;border-radius:3px;letter-spacing:.06em}
+.spot .burst{position:absolute;top:12px;right:12px;width:88px;height:88px;display:grid;place-items:center;background:var(--sticker);color:var(--sticker-ink);font:900 26px/0.9 var(--display);text-align:center;clip-path:polygon(50% 0,61% 12%,76% 6%,80% 21%,95% 24%,90% 39%,100% 50%,90% 61%,95% 76%,80% 79%,76% 94%,61% 88%,50% 100%,39% 88%,24% 94%,20% 79%,5% 76%,10% 61%,0 50%,10% 39%,5% 24%,20% 21%,24% 6%,39% 12%);transform:rotate(-8deg)}
+.spot .burst small{display:block;font:800 11px var(--body);letter-spacing:.08em}
+.spot .stage-r{padding:22px 22px 60px;display:flex;flex-direction:column;gap:8px;justify-content:center;background:#1d1b19}
+.spot .stage-r .store-tag{color:color-mix(in srgb,var(--c) 55%,#fff)}
+.spot .stage-r .store-tag::before{background:color-mix(in srgb,var(--c) 55%,#fff)}
+.spot .sn{font:800 clamp(18px,2.4vw,24px)/1.15 var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.spot .sz{color:#bdb6ac;font-size:13px}
+.spot .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.spot .big b{font:800 clamp(34px,5vw,46px)/1 var(--mono);color:var(--sticker)}
+.spot .big s{color:#9b948a;font:600 15px var(--mono)}
+.spot .ticket{align-self:start;background:var(--stamp);color:#fff;font:800 13px var(--mono);padding:6px 12px;border-radius:3px;letter-spacing:.04em;position:relative}
+.spot .ends{color:#e7c873}
+.spot .why{background:#fff3;color:#fff}
+.spot .why.wish{background:var(--stamp)}
+.spot .go{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.spot .go .btn{background:var(--sticker);color:var(--sticker-ink);border-color:var(--sticker)}
+.spot .go .btn.line{background:transparent;color:#fff;border-color:#fff8}
+.spot .nav{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;align-items:center;gap:8px;z-index:2}
+.spot .nav button{border:0;background:#fff3;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font:700 16px var(--body)}
+.spot .dots{display:flex;gap:6px}
+.spot .dots button{width:9px;height:9px;padding:0;border-radius:50%;background:#fff5}
+.spot .dots button[aria-current="true"]{background:var(--sticker);width:22px;border-radius:5px}
+@media (max-width:560px){.spot{min-height:640px}.spot .sl{grid-template-columns:minmax(0,1fr);grid-template-rows:240px auto}.spot .stage-r{padding:14px 16px 62px;justify-content:flex-start;gap:6px}.spot .stage-l .cx{width:58%;margin-top:6%}.spot .go .btn.line{display:none}.spot .burst{width:70px;height:70px;font-size:21px}.shelf-h{flex-direction:column;align-items:flex-start;gap:2px}}
+/* tally receipt */
+.tally{background:var(--card);border:1.5px dashed var(--dash);padding:16px 16px 22px;font-family:var(--mono);display:flex;flex-direction:column;gap:6px;position:relative;-webkit-mask:radial-gradient(circle 7px at 50% 100%,transparent 98%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,transparent 98%,#000) bottom/14px 14px repeat-x,linear-gradient(#000,#000) top/100% calc(100% - 7px) no-repeat}
+.tally h3{font:700 13px var(--mono);letter-spacing:.14em;text-align:center;margin:0}
+.tally .t-sub{text-align:center;color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.tally .tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;font-size:12.5px;align-items:baseline;border-bottom:1px dotted var(--line);padding:4px 0}
+.tally .tl span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.tally .tt{display:flex;justify-content:space-between;font-size:13px;padding-top:4px}
+.tally .tt.save{font-size:15px;font-weight:800;color:var(--stamp)}
+.tally .stamp{align-self:center;margin:8px 0 6px;border:3px solid var(--stamp);color:var(--stamp);font:800 15px var(--mono);padding:4px 12px;transform:rotate(-5deg);border-radius:4px;letter-spacing:.05em;text-align:center}
+.tally .btn{align-self:stretch}
+.tally .month{font-size:12px;color:var(--muted);text-align:center;line-height:1.45}
+.tally .month b{color:var(--ink)}
+/* shelves */
+.shelf{margin-top:18px}
+.shelf-h{display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin-bottom:8px}
+.shelf-h h3{margin:0;font:800 18px var(--display)}
+.shelf-h .hint{font-size:12.5px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(158px,172px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.shelf-edge{height:10px;margin-top:-12px;background:linear-gradient(#0000,#0001),repeating-linear-gradient(90deg,#c8b89a 0 2px,#d9cbb0 2px 40px);border-radius:2px;opacity:.7}
+/* price-tag card */
+.tag{position:relative;background:#fff;color:#2a2622;border:1.5px solid #e4dccd;border-radius:6px 6px 4px 4px;display:flex;flex-direction:column;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.tag:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 10px 22px rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:reduce){.tag,.tag:hover{transition:none;transform:none}}
+.tag::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px #0003;z-index:2}
+.tag .pic{position:relative;display:block;width:100%;aspect-ratio:1;padding:18px 10px 4px;background:#fff;border:0;cursor:zoom-in}
+.tag .pic .cx,.tag .pic .thumb{width:100%;height:100%;border:0;border-radius:0;background-color:#fff}
+.tag .pic .thumb img{mix-blend-mode:multiply}
+.tag .pc{position:absolute;top:10px;right:8px;background:var(--stamp);color:#fff;font:800 12px var(--mono);padding:3px 7px;border-radius:3px;transform:rotate(4deg);z-index:2}
+.tag .rk{position:absolute;top:10px;left:8px;font:700 11px var(--mono);color:#8a8278;z-index:2}
+.tag .tb{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1;border-top:2px dashed #e4dccd}
+.tag .st{font:700 10.5px var(--body);color:var(--c);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:5px}
+.tag .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.tag .tn{display:block;font:600 12px/16px var(--body);text-transform:uppercase;overflow:hidden;height:48px;overflow-wrap:anywhere;letter-spacing:-.01em}
+.tag .tz{font-size:11.5px;color:#8a8278;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag .tp{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px}
+.tag .tp b{font:800 18px/1 var(--mono)}
+.tag .tp s{display:block;font:500 11px var(--mono);color:#8a8278}
+.tag .add{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#2a2622;color:#fff;font:800 20px/1 var(--body);cursor:pointer;display:grid;place-items:center}
+.tag .add.incart{background:var(--save);font-size:12px}
+.tag .why{font-size:10.5px;padding:1px 6px;margin-bottom:2px}
+.tag .foot{height:5px;background:var(--c)}
+.tag.wish{border-color:var(--stamp);box-shadow:0 0 0 2px var(--stamp) inset}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+@media (max-width:560px){.tags{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rail{grid-auto-columns:150px}}
+.why{display:inline-flex;align-items:center;gap:4px;align-self:start;background:color-mix(in srgb,var(--sticker) 45%,#fff);color:#2a2622;font:700 11px var(--body);border-radius:3px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .why.wish{background:var(--stamp);color:#fff}
-.why.list{background:color-mix(in srgb,var(--save) 22%,var(--card))}
-.dl-head{margin-top:10px;border-top:2px dashed var(--line);padding-top:16px}
+.why.list{background:#d6efdd}
+.why.reg{background:#dfe7f7}
 .aisle-chips .chip{font-size:12.5px}
-.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
-@media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr)}}
-.dl-row{display:grid;grid-template-columns:28px 60px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1.5px dashed var(--dash);border-left:5px solid var(--c);border-radius:3px;padding:8px 10px}
-.dl-row .n{font:700 13px var(--mono);color:var(--muted);text-align:right}
-.dl-row .thumb{width:60px;height:60px}
-.dl-row .nm{font-weight:700;font-size:13px;text-transform:uppercase;line-height:1.25;overflow-wrap:anywhere}
-.dl-row .meta{font-size:12px;color:var(--muted)}
-.dl-row .pr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
-.dl-row .pr b{font:700 16px var(--mono)}
-.dl-row .pr s{font:500 11.5px var(--mono);color:var(--muted)}
-.dl-row .pct{background:var(--sticker);color:var(--sticker-ink);font:800 12px var(--mono);border-radius:3px;padding:1px 6px}
-.dl-row.wish{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 6%,var(--card))}
 #dealMore{justify-self:center}
+/* old deals page bits no longer used */
 /* wish list */
 .wish-ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px dashed var(--ink);border-radius:3px;padding:12px 14px;font-size:13.5px}
 .wish-ask p{margin:0;flex:1 1 260px}
@@ -639,27 +706,31 @@ textarea,.search input,.picker input,.num-row input,.carset input[type=number]{b
 <main class="wrap">
   <section class="view" id="v-deals" hidden>
     <div class="wish-alert" id="wishAlert" hidden></div>
-    <div class="head">
-      <div><div class="label" id="dealsLabel">Picked from what you buy</div><h2 id="dealsTitle">Today’s top 5</h2></div>
+    <div class="mk-top">
+      <div><div class="label" id="dealsLabel">Picked from what you buy</div><h2 id="dealsTitle">Today’s spotlight</h2></div>
       <div class="chips" id="modeChips">
         <button class="chip" data-mode="you" aria-pressed="true">For you</button>
         <button class="chip" data-mode="all" aria-pressed="false">All deals</button>
       </div>
     </div>
     <div class="only-note" data-only hidden></div>
-    <div class="top5" id="top5"></div>
-    <div class="head dl-head">
-      <div><div class="label" id="listLabel">Ranked for you</div><h2 id="listTitle">100 more deals</h2></div>
+    <div class="mk-hero">
+      <div class="spot" id="spot" aria-roledescription="carousel" aria-label="Top 5 deals"></div>
+      <aside class="tally" id="tally" aria-label="Your top 5 on one receipt"></aside>
+    </div>
+    <div id="shelves"></div>
+    <div class="mk-head" id="bigHead">
+      <div><div class="label" id="listLabel">Ranked for you</div><h2 id="listTitle">The Ka-Ching! 100</h2></div>
       <div class="chips" id="sortChips">
         <button class="chip" data-sort="smart" aria-pressed="true">Best for me</button>
         <button class="chip" data-sort="pct" aria-pressed="false">Biggest % off</button>
-        <button class="chip" data-sort="rs" aria-pressed="false">Most rupees saved</button>
+        <button class="chip" data-sort="rs" aria-pressed="false">Most saved</button>
         <button class="chip" data-sort="cheap" aria-pressed="false">Lowest price</button>
       </div>
     </div>
     <div class="chips aisle-chips" id="dealAisles"></div>
     <div class="chips" id="dealStores"></div>
-    <div class="dl" id="deals"></div>
+    <div class="tags" id="deals"></div>
     <button class="btn line" id="dealMore" hidden>Show more deals</button>
   </section>
 
@@ -947,49 +1018,110 @@ function rankDeals(){
   return {ids: first.concat(later), why, personal, nPersonal: out.filter(mine).length, mine};
 }
 function whyTag(w){ if (!w) return ""; const ic = w.kind === "wish" ? "★" : w.kind === "list" ? "✓" : w.kind === "reg" ? "↻" : "♥";
-  return `<span class="why ${w.kind}" title="${esc(w.why)}">${ic} ${esc(w.kind === "list" || w.kind === "reg" ? `${w.why === "On your list" ? "On your list" : w.why}: ${w.term}` : w.why)}</span>`; }
+  const t = w.kind === "list" ? `On your list: ${w.term}` : w.kind === "reg" ? `${w.why}: ${w.term}` : w.why;
+  return `<span class="why ${w.kind}" title="${esc(t)}">${ic} ${esc(t)}</span>`; }
+/* the clean cut-out of a product (sprite sheet built by cutouts.py); falls back to the brochure crop */
+function cutHTML(i, tag){
+  const p = P[i], C = DATA.meta.cut;
+  if (!p.cx || !C) return p.ph || !tag ? photoHTML(i) : `<span class="ph-none" aria-hidden="true">${esc(p.n.split(/\s+/).slice(0, 4).join(" "))}<small>No photo \u00b7 brochure page ${p.pg || ""}</small></span>`;
+  const [sh, n] = p.cx, rows = (C.rows || [])[sh] || C.cols, col = n % C.cols, row = Math.floor(n / C.cols);
+  return `<span class="cx" role="img" aria-label="${esc(p.n)}" style="background-image:url(cut/${String(sh).padStart(2, "0")}.webp);background-size:${C.cols * 100}% ${rows * 100}%;background-position:${C.cols > 1 ? col / (C.cols - 1) * 100 : 0}% ${rows > 1 ? row / (rows - 1) * 100 : 0}%"></span>`;
+}
+const pctOf = i => Math.round((P[i].o - P[i].p) / P[i].o * 100);
+function tagHTML(i, R, rank){
+  const p = P[i], w = R.why.get(i);
+  return `<article class="tag${w && w.kind === "wish" ? " wish" : ""}" style="--c:${sc(p.s)}">
+    <button class="pic" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}">${cutHTML(i, 1)}</button>
+    <span class="pc">-${pctOf(i)}%</span>${rank ? `<span class="rk">#${rank}</span>` : ""}
+    <div class="tb">${whyTag(w)}<span class="st">${esc(STORE[p.s].name)}</span><span class="tn" title="${esc(p.n)}">${esc(p.n)}</span>
+      <span class="tz">${esc(p.z || "")}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""}</span>
+      <div class="tp"><span><b>${rs(p.p)}</b><s>${rs(p.o)}</s></span><button class="add${inCart(i) ? " incart" : ""}" data-cart="${i}" data-short="1"${w && w.term ? ` data-src="${esc(w.term)}"` : ""} aria-label="Add ${esc(p.n)} to cart">${inCart(i) ? "✓" + inCart(i) : "+"}</button></div></div>
+    <span class="foot"></span></article>`;
+}
+let spotI = 0, spotT = null, spotIds = [];
+function spotShow(k){ const sl = $("spot").querySelectorAll(".sl"); if (!sl.length) return; spotI = (k + sl.length) % sl.length;
+  sl.forEach((x, n) => { x.classList.toggle("on", n === spotI); x.setAttribute("aria-hidden", n !== spotI); });
+  $("spot").querySelectorAll(".dots button").forEach((b, n) => b.setAttribute("aria-current", n === spotI)); }
+function spotAuto(){ clearInterval(spotT); if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; spotT = setInterval(() => { if (view === "deals" && !document.hidden) spotShow(spotI + 1); }, 6500); }
 function renderDeals(){
   storeChips($("dealStores"), dealStore, s => { dealStore = s; dealShown = 30; renderDeals(); });
   const R = rankDeals();
   $("modeChips").querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === (R.personal ? "you" : "all")));
-  // top 5: best five with a photo
-  // top 5: one per thing you buy, with a photo; wish-list deals first
+  // ---- top 5: one per thing you buy, wish-list first, clean cut-outs preferred ----
   const top = [], used = new Set(), nm = new Set();
   const cand = R.ids.filter(i => P[i].ph);
+  const good = i => P[i].cx && P[i].cx[2];
   const tryAdd = i => { if (top.length >= 5) return; const w = R.why.get(i), k = w && w.term ? norm(w.term) : "~" + i, n = P[i]._n.split(/\s+/).slice(0, 2).join(" ");
     if (used.has(k) || nm.has(n)) return; used.add(k); nm.add(n); top.push(i); };
   cand.filter(i => (R.why.get(i) || {}).kind === "wish").forEach(tryAdd);
+  cand.filter(i => R.mine(i) && good(i)).forEach(tryAdd);
   cand.filter(i => R.mine(i)).forEach(tryAdd);
+  cand.filter(good).forEach(tryAdd);
   cand.forEach(tryAdd);
-  const topSet = new Set(top);
-  $("dealsTitle").textContent = R.personal ? "Your top 5 deals today" : "Top 5 deals this month";
-  $("dealsLabel").textContent = R.personal ? `Picked from what you buy · ${R.nPersonal} deal${R.nPersonal !== 1 ? "s" : ""} match you this month` : "Biggest savings across your supermarkets";
-  $("top5").innerHTML = top.length ? top.map((i, k) => { const p = P[i], pct = Math.round((p.o - p.p) / p.o * 100), w = R.why.get(i); return `
-    <article class="deal" style="--c:${sc(p.s)}">
-      <button class="ph" data-zoom="${i}" aria-label="Photo of ${esc(p.n)}"><img data-crop="${i}" data-size="${k ? 480 : 800}" alt=""></button>
-      <span class="rank">#${k + 1}</span><span class="off">${pct}%<small>OFF</small></span>
-      <div class="body">${whyTag(w)}<span class="store-tag">${esc(STORE[p.s].name)}</span><span class="nm">${esc(p.n)}</span><span class="sz">${esc(zt(p))}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""}</span>
-        <div class="priceline"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="saving">You save ${rs(p.o - p.p)}</span><span class="ends ${endsCls(p.s)}">${esc(endsText(p.s))}</span>
-        <div class="acts"><button class="btn sm${inCart(i) ? " incart" : ""}" data-cart="${i}"${w && w.term ? ` data-src="${esc(w.term)}"` : ""}>${cartBtnLabel(i)}</button>${p.pg ? `<button class="btn line sm" data-open="${p.s}:${p.pg}">Page ${p.pg}</button>` : ""}</div></div>
-    </article>`; }).join("") : `<div class="empty">No discounts in this store’s current brochure.</div>`;
-  hydrate($("top5"));
-  // the next 100, filterable by aisle
+  const topSet = new Set(top); spotIds = top;
+  $("dealsTitle").textContent = R.personal ? "Your spotlight today" : "This month’s spotlight";
+  $("dealsLabel").textContent = R.personal ? `Picked from what you buy · ${R.nPersonal} deal${R.nPersonal !== 1 ? "s" : ""} match you` : "The five biggest savings across your supermarkets";
+  $("spot").innerHTML = top.length ? top.map((i, k) => { const p = P[i], w = R.why.get(i); return `
+    <div class="sl${k === spotI % top.length ? " on" : ""}" style="--c:${sc(p.s)}" role="group" aria-roledescription="slide" aria-label="${k + 1} of ${top.length}">
+      <div class="stage-l"><span class="rk">TOP ${k + 1}</span><span class="burst">${pctOf(i)}%<small>OFF</small></span>${cutHTML(i)}</div>
+      <div class="stage-r">${whyTag(w)}<span class="store-tag" style="--c:${sc(p.s)}">${esc(STORE[p.s].name)}</span><span class="sn">${esc(p.n)}</span>
+        <span class="sz">${esc(zt(p))}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""}</span>
+        <div class="big"><b>${rs(p.p)}</b><s>${rs(p.o)}</s></div><span class="ticket">YOU SAVE ${rs(p.o - p.p)}</span><span class="ends ${endsCls(p.s)}">${esc(endsText(p.s))}</span>
+        <div class="go"><button class="btn${inCart(i) ? " incart" : ""}" data-cart="${i}"${w && w.term ? ` data-src="${esc(w.term)}"` : ""}>${cartBtnLabel(i)}</button>${p.pg ? `<button class="btn line" data-open="${p.s}:${p.pg}">See it in the brochure</button>` : ""}</div></div>
+    </div>`; }).join("") + `<div class="nav"><button data-sp="-1" aria-label="Previous deal">‹</button><span class="dots">${top.map((_, k) => `<button data-sp-go="${k}" aria-label="Deal ${k + 1}"></button>`).join("")}</span><button data-sp="1" aria-label="Next deal">›</button></div>`
+    : `<div class="empty" style="margin:20px">No discounts in this store’s current brochure.</div>`;
+  spotShow(spotI); spotAuto();
+  // ---- tally: the top 5 on one receipt + what you could save this month ----
+  const pay = top.reduce((a, i) => a + P[i].p, 0), was = top.reduce((a, i) => a + P[i].o, 0);
+  const perTerm = new Map(); R.ids.forEach(i => { const w = R.why.get(i); if (!w || !w.term || !R.mine(i)) return; const k = norm(w.term), sv = P[i].o - P[i].p; if (!perTerm.has(k) || perTerm.get(k) < sv) perTerm.set(k, sv); });
+  const monthSave = [...perTerm.values()].reduce((a, b) => a + b, 0);
+  $("tally").innerHTML = top.length ? `<h3>*** YOUR TOP 5 ***</h3><div class="t-sub">${esc(fdate(new Date()))} · ${new Set(top.map(i => P[i].s)).size} shop${new Set(top.map(i => P[i].s)).size > 1 ? "s" : ""}</div>`
+    + top.map((i, k) => `<div class="tl"><span>${k + 1}</span><span>${esc(P[i].n)}</span><span>${rs(P[i].p)}</span></div>`).join("")
+    + `<div class="tt"><span>USUAL PRICE</span><span><s>${rs(was)}</s></span></div><div class="tt"><span>YOU PAY</span><b>${rs(pay)}</b></div>
+      <div class="stamp">SAVE ${rs(was - pay)}</div><button class="btn" id="addTop5">Add all 5 to cart</button>
+      ${R.personal && monthSave > 0 ? `<p class="month">On the ${perTerm.size} things you buy, this month’s promos can save you <b>${rs(monthSave)}</b>.</p>` : `<p class="month">Add items to your list and Ka-Ching! will pick deals for what <b>you</b> buy.</p>`}` : "";
+  // ---- shelves ----
+  const days = s => daysLeft(s);
+  const fresh = R.ids.filter(i => !topSet.has(i) && P[i].cx);
+  const uniq = (arr, n) => { const out = [], k = new Set(); for (const i of arr){ const key = P[i]._n.split(/\s+/).slice(0, 3).join(" "); if (k.has(key)) continue; k.add(key); out.push(i); if (out.length >= n) break; } return out; };
+  const shelves = [];
+  const wishOn = uniq(fresh.filter(i => (R.why.get(i) || {}).kind === "wish"), 14);
+  if (wishOn.length) shelves.push({h: "★ From your wish list", sub: "You asked us to watch these. They’re on promo now.", ids: wishOn});
+  const yours = uniq(fresh.filter(i => { const w = R.why.get(i); return w && (w.kind === "list" || w.kind === "reg"); }), 16);
+  if (yours.length) shelves.push({h: "↻ Back in your basket", sub: "Things on your list and your regulars, on sale", ids: yours});
+  const soon = uniq(fresh.filter(i => { const d = days(P[i].s); return d != null && d >= 0 && d <= 4; }), 16);
+  if (soon.length) shelves.push({h: "⏳ Last chance", sub: "These promos end in the next few days", ids: soon});
+  const half = uniq(fresh.filter(i => pctOf(i) >= 50).sort((a, b) => pctOf(b) - pctOf(a)), 16);
+  if (half.length) shelves.push({h: "🔥 Half price or better", sub: "50% off and more", ids: half});
+  const bigRs = uniq(fresh.slice().sort((a, b) => (P[b].o - P[b].p) - (P[a].o - P[a].p)), 16);
+  shelves.push({h: "💰 Biggest rupee savings", sub: "The most money back in your pocket", ids: bigRs});
+  $("shelves").innerHTML = shelves.map(sh => `<section class="shelf"><div class="shelf-h"><h3>${sh.h}</h3><span class="hint">${esc(sh.sub)}</span></div>
+    <div class="rail" tabindex="0" aria-label="${esc(sh.h)}">${sh.ids.map(i => tagHTML(i, R)).join("")}</div><div class="shelf-edge"></div></section>`).join("");
+  hydrate($("shelves")); hydrate($("spot"));
+  // ---- the Ka-Ching! 100 ----
   const rest = R.ids.filter(i => !topSet.has(i)).slice(0, 100);
   const A = (DATA.meta.aisles || []).filter(a => rest.some(i => P[i].c === a.slug));
   if (dealAisle && !A.some(a => a.slug === dealAisle)) dealAisle = null;
   $("dealAisles").innerHTML = `<button class="chip" data-da="" aria-pressed="${!dealAisle}">All ${rest.length}</button>` + A.map(a => `<button class="chip" data-da="${a.slug}" aria-pressed="${dealAisle === a.slug}">${AISLE_IC[a.slug] || ""} ${esc(a.name)} <span class="mono" style="opacity:.6">${rest.filter(i => P[i].c === a.slug).length}</span></button>`).join("");
   const list = dealAisle ? rest.filter(i => P[i].c === dealAisle) : rest;
-  $("listTitle").textContent = R.personal ? `${rest.length} more deals for you` : `${rest.length} more deals`;
+  $("listTitle").textContent = R.personal ? "The Ka-Ching! 100, for you" : "The Ka-Ching! 100";
   $("listLabel").textContent = dealSort === "smart" ? (R.personal ? "Ranked by what you buy, then by saving" : "Ranked by saving") : dealSort === "pct" ? "Biggest % off first" : dealSort === "rs" ? "Most rupees saved first" : "Lowest price first";
-  $("deals").innerHTML = list.slice(0, dealShown).map(i => { const p = P[i], pct = Math.round((p.o - p.p) / p.o * 100), w = R.why.get(i), n = rest.indexOf(i) + 6; return `
-    <div class="dl-row${w && w.kind === "wish" ? " wish" : ""}" style="--c:${sc(p.s)}"><span class="n">${n}</span>${photoHTML(i)}
-      <div class="li-main">${whyTag(w)}<span class="store-tag">${esc(STORE[p.s].name)}</span><div class="nm">${esc(p.n)}</div><div class="meta">${esc(zt(p))}${p.u != null ? ` · ${rs(p.u)}/${p.ub}` : ""} · <span class="${endsCls(p.s)}">${esc(endsText(p.s))}</span></div></div>
-      <div class="pr"><span class="pct">-${pct}%</span><b>${rs(p.p)}</b><s>${rs(p.o)}</s><button class="btn sm${inCart(i) ? " incart" : ""}" data-cart="${i}" data-short="1"${w && w.term ? ` data-src="${esc(w.term)}"` : ""}>${inCart(i) ? "✓ " + inCart(i) : "+ Add"}</button></div></div>`; }).join("")
-    || `<div class="empty">No more deals here.</div>`;
+  $("deals").innerHTML = list.slice(0, dealShown).map(i => tagHTML(i, R, rest.indexOf(i) + 6)).join("") || `<div class="empty">No more deals here.</div>`;
   $("dealMore").hidden = list.length <= dealShown;
   $("dealMore").textContent = `Show more deals (${list.length - dealShown} left)`;
   hydrate($("deals"));
 }
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-sp]"); if (a){ spotShow(spotI + +a.dataset.sp); spotAuto(); return; }
+  const g = e.target.closest("[data-sp-go]"); if (g){ spotShow(+g.dataset.spGo); spotAuto(); return; }
+  if (e.target.closest("#addTop5")){ spotIds.forEach(i => { if (!inCart(i)) cartAdd(i, 1, true); }); cartChanged(); renderDeals(); toast("Top 5 added · forecast " + rs(cartGroups().total)); }
+});
+(() => { let x0 = null; const sp = () => $("spot");
+  document.addEventListener("touchstart", e => { if (e.target.closest("#spot")) x0 = e.touches[0].clientX; }, {passive: true});
+  document.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40){ spotShow(spotI + (dx < 0 ? 1 : -1)); spotAuto(); } }, {passive: true});
+  document.addEventListener("mouseover", e => { if (sp() && sp().contains(e.target)) clearInterval(spotT); });
+  document.addEventListener("mouseout", e => { if (sp() && sp().contains(e.target) && !sp().contains(e.relatedTarget)) spotAuto(); });
+})();
 $("modeChips").onclick = e => { const b = e.target.closest("[data-mode]"); if (!b) return; dealMode = b.dataset.mode; dealShown = 30;
   if (dealMode === "you" && !dealTerms().length) toast("Add items to your shopping list to get deals picked for you");
   renderDeals(); };
