@@ -217,6 +217,29 @@ textarea{width:100%;min-height:240px;resize:vertical;font:15px/1.6 var(--body);c
 .tn[aria-current="true"]{border-color:var(--c)}
 .tn span{position:absolute;bottom:2px;right:3px;font:600 10px var(--mono);background:rgba(20,33,61,.8);color:#fff;border-radius:4px;padding:0 4px}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fsbar{display:none}
+.enl{display:inline-flex;align-items:center;gap:6px}
+.pgwrap .fs-open{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,33,61,.78);color:#fff;font:700 18px/40px var(--body);cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.stage img{cursor:zoom-in}
+/* enlarged brochure view: fills the screen, close returns to the app */
+body.fs-on{overflow:hidden}
+.viewer.full{position:fixed;inset:0;z-index:45;background:#0b1020;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.viewer.full .fsbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0b1020;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.fsbar .t{flex:1;min-width:0;font:600 14px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsbar .t small{display:block;font:12px var(--mono);opacity:.7}
+.fsbar button{min-width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:700 17px var(--body);cursor:pointer;padding:0 10px}
+.fsbar button:disabled{opacity:.35;cursor:default}
+.fsbar .x{background:#fff;color:#0b1020;border-color:#fff}
+.viewer.full .stage{flex:1;min-height:0;display:block;overflow:auto;border:0;border-radius:0;background:transparent;padding:10px;overscroll-behavior:contain}
+.viewer.full .pgwrap{max-width:none;margin:0 auto}
+.viewer.full .stage img{max-width:none;width:100%;border-radius:2px;cursor:default;touch-action:pan-x pan-y pinch-zoom}
+.viewer.full .fs-open,.viewer.full .pager,.viewer.full .strip,.viewer.full .onpage{display:none}
+.viewer.full .nav{position:fixed;top:50%;transform:translateY(-50%);z-index:46;opacity:.9;box-shadow:0 2px 10px rgba(0,0,0,.4);background:#fff;color:#0b1020}
+.viewer.full #prev{left:calc(8px + env(safe-area-inset-left,0px))}
+.viewer.full #next{right:calc(8px + env(safe-area-inset-right,0px))}
+.viewer.full .nav:disabled{opacity:0;pointer-events:none}
+.viewer.full .hs{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.viewer.full .hs i{width:30px;height:30px;font-size:19px;line-height:30px}
 
 /* lightbox */
 .lb{position:fixed;inset:0;background:rgba(10,15,29,.82);z-index:50;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px}
@@ -366,7 +389,8 @@ label.sp .hint{grid-column:2/4;font-size:12px}
 .rc-row.off{opacity:.45}
 .pgwrap{position:relative;max-width:640px;margin:0 auto;width:100%}
 .pgwrap img{max-width:100%}
-.hot{position:absolute;inset:0}
+.hot{position:absolute;inset:0;pointer-events:none}
+.hot .hs{pointer-events:auto}
 .hs{position:absolute;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;padding:0}
 .hs:hover,.hs:focus-visible{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .hs.on{border-color:var(--save)}
@@ -837,13 +861,19 @@ body.fest-hindu{--fb:#c2410c;--fb-acc:#fde68a} body.fest-hindu .fest-banner{back
       <a class="btn line sm" id="brOrig" href="#" target="_blank" rel="noopener">Open on the store's site</a></div>
     <div class="view" style="gap:8px"><div class="label" id="calLabel">Promo calendar</div><div class="cal" id="cal"></div></div>
     <div class="chips" id="brStores"></div>
-    <div class="viewer">
-      <div class="stage">
+    <div class="viewer" id="viewer">
+      <div class="fsbar" role="toolbar" aria-label="Enlarged brochure">
+        <div class="t"><span id="fsTitle"></span><small id="fsPage"></small></div>
+        <button id="fsOut" aria-label="Zoom out">&minus;</button>
+        <button id="fsIn" aria-label="Zoom in">+</button>
+        <button class="x" id="fsClose" aria-label="Close the enlarged view">&#10005; Close</button>
+      </div>
+      <div class="stage" id="stage">
         <button class="nav" id="prev" aria-label="Previous page">&#8249;</button>
-        <div class="pgwrap"><img id="page" alt=""><div class="hot" id="hot"></div></div>
+        <div class="pgwrap" id="pgwrap"><img id="page" alt=""><div class="hot" id="hot"></div><button class="fs-open" id="fsOpen2" aria-label="Enlarge the brochure" title="Enlarge">&#x26F6;</button></div>
         <button class="nav" id="next" aria-label="Next page">&#8250;</button>
       </div>
-      <div class="pager"><span class="mono" id="pageNo"></span><span class="hint">Use the arrow keys or swipe to turn pages.</span></div>
+      <div class="pager"><span class="mono" id="pageNo"></span><button class="btn sm enl" id="fsOpen" aria-label="Enlarge the brochure">&#x26F6; Enlarge</button><span class="hint">Tap the page to enlarge it. Arrow keys or swipe turn pages.</span></div>
       <div class="strip" id="strip"></div>
       <div class="onpage" id="onpage"></div>
     </div>
@@ -2221,6 +2251,8 @@ function renderBrochure(){
   $("brOrig").href = s.url; document.querySelector(".viewer").style.setProperty("--c", sc(brStore));
   const im = $("page"), want = brStore + ":" + brPage; im.dataset.want = want;
   pageSrc(brStore, brPage).then(u => { if (im.dataset.want === want && u) im.src = u; }); im.alt = `${s.name} brochure, page ${brPage} of ${n}`;
+  $("fsTitle").textContent = `${s.name} brochure`; $("fsPage").textContent = `Page ${brPage} of ${n}`;
+  if (FS.on) $("stage").scrollTo(0, 0);
   $("pageNo").textContent = `Page ${brPage} of ${n}`; $("prev").disabled = brPage <= 1; $("next").disabled = brPage >= n;
   if (n > 1) pageSrc(brStore, Math.min(n, brPage+1));
   const strip = $("strip"), cols = 10;
@@ -2254,7 +2286,44 @@ $("strip").onclick = e => { const b = e.target.closest(".tn"); if (b){ brPage = 
 $("prev").onclick = () => { brPage--; renderBrochure(); };
 $("next").onclick = () => { brPage++; renderBrochure(); };
 document.addEventListener("keydown", e => { if (view !== "brochures" || /input|textarea/i.test(e.target.tagName) || !$("lb").hidden) return; if (e.key === "ArrowLeft" && brPage > 1){ brPage--; renderBrochure(); } if (e.key === "ArrowRight" && brPage < STORE[brStore].pages){ brPage++; renderBrochure(); } });
-let tx = null; $("page").addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive:true});
+/* enlarged view: the brochure fills the screen with zoom; Close, Esc or the back button return to the app */
+const FS = {on:false, z:1};
+function fsSize(){
+  if (!FS.on) { $("pgwrap").style.width = ""; return; }
+  const st = $("stage"), im = $("page"), ar = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.41;
+  const W = st.clientWidth - 20, Hh = st.clientHeight - 20, fit = Math.max(200, Math.min(W, Hh / ar));
+  $("pgwrap").style.width = Math.round(fit * FS.z) + "px";
+  $("fsOut").disabled = FS.z <= 1; $("fsIn").disabled = FS.z >= 4;
+}
+function fsZoom(z, cx, cy){
+  const st = $("stage"), old = FS.z; FS.z = Math.max(1, Math.min(4, z)); if (FS.z === old) return;
+  const r = st.getBoundingClientRect(), px = cx == null ? r.width / 2 : cx - r.left, py = cy == null ? r.height / 2 : cy - r.top;
+  const fx = (st.scrollLeft + px) / st.scrollWidth, fy = (st.scrollTop + py) / st.scrollHeight;
+  fsSize(); st.scrollLeft = fx * st.scrollWidth - px; st.scrollTop = fy * st.scrollHeight - py;
+}
+function fsOpen(){
+  if (FS.on) return; FS.on = true; FS.z = 1;
+  $("viewer").classList.add("full"); document.body.classList.add("fs-on"); hideTip();
+  history.pushState({fs:1}, ""); fsSize(); $("fsClose").focus({preventScroll:true});
+}
+function fsClose(fromPop){
+  if (!FS.on) return; FS.on = false; FS.z = 1;
+  $("viewer").classList.remove("full"); document.body.classList.remove("fs-on"); fsSize();
+  if (!fromPop && history.state && history.state.fs) history.back();
+  $("fsOpen").focus({preventScroll:true});
+}
+$("fsOpen").onclick = fsOpen; $("fsOpen2").onclick = fsOpen; $("fsClose").onclick = () => fsClose();
+$("fsIn").onclick = () => fsZoom(FS.z * 1.5); $("fsOut").onclick = () => fsZoom(FS.z / 1.5);
+$("page").addEventListener("click", () => { if (!FS.on) fsOpen(); });
+$("page").addEventListener("dblclick", e => { if (FS.on) fsZoom(FS.z > 1 ? 1 : 2.5, e.clientX, e.clientY); });
+$("page").addEventListener("load", fsSize);
+$("stage").addEventListener("wheel", e => { if (FS.on && (e.ctrlKey || e.metaKey)){ e.preventDefault(); fsZoom(FS.z * (e.deltaY < 0 ? 1.2 : 1/1.2), e.clientX, e.clientY); } }, {passive:false});
+window.addEventListener("resize", fsSize);
+window.addEventListener("popstate", () => { if (FS.on) fsClose(true); });
+window.addEventListener("keydown", e => { if (!FS.on || !$("lb").hidden) return;
+  if (e.key === "Escape"){ e.stopPropagation(); fsClose(); }
+  else if (e.key === "+" || e.key === "="){ fsZoom(FS.z * 1.5); } else if (e.key === "-"){ fsZoom(FS.z / 1.5); } }, true);
+let tx = null; $("page").addEventListener("touchstart", e => { tx = e.touches.length === 1 && FS.z === 1 ? e.touches[0].clientX : null; }, {passive:true});
 $("page").addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50){ brPage += dx < 0 ? 1 : -1; renderBrochure(); } });
 
 async function setupRefresh(){}
