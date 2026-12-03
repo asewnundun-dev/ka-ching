@@ -974,7 +974,7 @@ function pageImg(slug, pg){
   const st = STORE[slug];
   if (!st || !st.pack) return loadImg(pageUrl(slug, pg)).then(im => ({im, x: 0, y: 0, w: im.width, h: im.height}));
   return loadImg(`brochures/${slug}/d${String(Math.ceil(pg / 2)).padStart(3, "0")}.webp`)
-    .then(im => ({im, x: ((pg - 1) % 2) * st.pw, y: 0, w: st.pw, h: (st.hs && st.hs[pg - 1]) || im.height}));
+    .then(im => ({im, x: ((pg - 1) % 2) * st.pw, y: 0, w: (st.ws && st.ws[pg - 1]) || st.pw, h: (st.hs && st.hs[pg - 1]) || im.height}));
 }
 const pageSrcCache = new Map();
 function pageSrc(slug, pg){
