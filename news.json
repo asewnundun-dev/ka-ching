@@ -1,14 +1,6 @@
 {
- "checked": "2026-12-06T09:29:25Z",
+ "checked": "2026-12-07T10:32:52Z",
  "stores": {
-  "carrefour": {
-   "state": "new",
-   "name": "Carrefour",
-   "title": "Que la fête commence ! (Du 17 novembre au 14 décembre 2026); Un noël hallucinant (Du 18 novembre au 14 décembre 2026); Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Que la fête commence ! (Jusqu'au 14 décembre 2026); Offre du Week-End (Du 04 au 06 décembre 2026)",
-   "dates": "",
-   "url": "https://carrefourmaurice.com/catalogues/carrefour",
-   "found": "2026-12-05T09:48:34Z"
-  },
   "myfamily-grocer": {
    "state": "new",
    "name": "MyFamily Grocer",
