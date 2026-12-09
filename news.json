@@ -1,4 +1,13 @@
 {
- "checked": "2026-12-09T06:10:26Z",
- "stores": {}
+ "checked": "2026-12-09T13:41:21Z",
+ "stores": {
+  "myfamily-grocer": {
+   "state": "new",
+   "name": "MyFamily Grocer",
+   "title": "EOM-NOVEMBER-2026-BROCHURE-FINAL-v6-FINAL.pdf; FINAL-BLACK-FRIDAY-VERISON-2-DIGITAL.pdf; MFG_VIVA-FRESH-MARKET-BROCHURE-12-15-DEC-26-v1-COMPRESSED.pdf",
+   "dates": "",
+   "url": "https://myfamilygrocer.mu/specials/",
+   "found": "2026-12-09T13:41:21Z"
+  }
+ }
 }
