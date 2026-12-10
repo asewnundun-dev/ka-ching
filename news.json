@@ -1,6 +1,24 @@
 {
- "checked": "2026-12-09T13:41:21Z",
+ "checked": "2026-12-10T15:59:41Z",
  "stores": {
+  "gsr": {
+   "state": "new",
+   "name": "GSR",
+   "title": "GSR brochure",
+   "dates": "",
+   "url": "https://e-brochures.mu/gsr",
+   "found": "2026-12-10T15:59:41Z"
+  },
+  "lolo": {
+   "state": "error",
+   "name": "Lolo",
+   "error": "no brochure link found on the page"
+  },
+  "kingsavers": {
+   "state": "error",
+   "name": "KingSavers",
+   "error": "no brochure link found on the page"
+  },
   "myfamily-grocer": {
    "state": "new",
    "name": "MyFamily Grocer",
