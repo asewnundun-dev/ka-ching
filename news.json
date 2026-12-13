@@ -1,29 +1,30 @@
 {
- "checked": "2026-12-12T16:06:24Z",
+ "checked": "2026-12-13T07:23:09Z",
  "stores": {
+  "dream-price": {
+   "state": "error",
+   "name": "Dream Price",
+   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1035)>"
+  },
   "gsr": {
-   "state": "new",
+   "state": "error",
    "name": "GSR",
-   "title": "GSR brochure",
-   "dates": "",
-   "url": "https://e-brochures.mu/gsr",
-   "found": "2026-12-10T15:59:41Z"
+   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1035)>"
   },
-  "carrefour": {
-   "state": "new",
-   "name": "Carrefour",
-   "title": "Que la fête commence ! (Du 17 novembre au 14 décembre 2026); Un noël hallucinant (Du 18 novembre au 14 décembre 2026); Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Que la fête commence ! (Jusqu'au 14 décembre 2026); Offre du week-end (Du 11 au 13 décembre 2026)",
-   "dates": "",
-   "url": "https://carrefourmaurice.com/catalogues/carrefour",
-   "found": "2026-12-11T17:10:27Z"
+  "intermart": {
+   "state": "error",
+   "name": "Intermart",
+   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1035)>"
   },
-  "myfamily-grocer": {
-   "state": "new",
-   "name": "MyFamily Grocer",
-   "title": "EOM-NOVEMBER-2026-BROCHURE-FINAL-v6-FINAL.pdf; FINAL-BLACK-FRIDAY-VERISON-2-DIGITAL.pdf; MFG_VIVA-FRESH-MARKET-BROCHURE-12-15-DEC-26-v1-COMPRESSED.pdf",
-   "dates": "",
-   "url": "https://myfamilygrocer.mu/specials/",
-   "found": "2026-12-09T13:41:21Z"
+  "super-u": {
+   "state": "error",
+   "name": "Super U",
+   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1035)>"
+  },
+  "way": {
+   "state": "error",
+   "name": "WAY",
+   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1035)>"
   }
  }
 }
