@@ -1,26 +1,6 @@
 {
- "checked": "2026-12-13T15:02:37Z",
+ "checked": "2026-12-13T17:17:03Z",
  "stores": {
-  "dream-price": {
-   "state": "error",
-   "name": "Dream Price",
-   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)>"
-  },
-  "gsr": {
-   "state": "error",
-   "name": "GSR",
-   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)>"
-  },
-  "intermart": {
-   "state": "error",
-   "name": "Intermart",
-   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)>"
-  },
-  "super-u": {
-   "state": "error",
-   "name": "Super U",
-   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)>"
-  },
   "way": {
    "state": "error",
    "name": "WAY",

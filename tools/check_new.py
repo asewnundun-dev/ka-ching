@@ -71,6 +71,19 @@ def myfamily():
     return {"fp": pdfs, "title": "; ".join(pdfs), "dates": "", "url": "https://myfamilygrocer.mu/specials/"}
 
 
+MUC = {"dream-price": "dreamprice", "gsr": "gsr", "intermart": "intermart", "super-u": "super-u", "lolo": "lolo-hyper", "winners": "winners"}
+
+
+def muc(slug):
+    """Backup source: mu-catalogues.com lists the current catalogue of several chains with its dates."""
+    s = html.unescape(get(f"https://mu-catalogues.com/{MUC[slug]}-catalogues"))
+    t = re.sub(r"<[^>]+>", "\n", re.sub(r"<script.*?</script>|<style.*?</style>", "", s, flags=re.S))
+    d = re.search(r"\b(\d{1,2} [A-Z][a-z]+(?: \d{4})? - \d{1,2} [A-Z][a-z]+ \d{4})\b", t)
+    if not d: return None
+    return {"fp": "muc|" + d.group(1), "title": NAMES[slug] + " catalogue", "dates": d.group(1),
+            "url": f"https://mu-catalogues.com/{MUC[slug]}-catalogues"}
+
+
 CHECKS = {**{s: (lambda s=s: ebrochures(s)) for s in ["dream-price", "gsr", "intermart", "super-u", "way"]},
           "lolo": lolo, "kingsavers": kingsavers, "winners": winners, "carrefour": carrefour, "myfamily-grocer": myfamily}
 
@@ -90,11 +103,17 @@ def main():
     for slug, fn in CHECKS.items():
         if only and slug != only: continue
         try:
-            r = fn()
+            r = fn(); err = None if r else "no brochure link found on the page"
         except Exception as e:
-            out[slug] = {"status": "error", "error": str(e)[:120]}; continue
-        if not r: out[slug] = {"status": "error", "error": "no brochure link found on the page"}; continue
+            r, err = None, str(e)[:120]
         old = (seen.get(slug) or {}).get("fp")
+        if not r and slug in MUC:                      # store's own site is down: ask mu-catalogues.com instead
+            try:
+                r = muc(slug)
+            except Exception as e:
+                r = None; err += "; mu-catalogues: " + str(e)[:60]
+            if r: old = (seen.get(slug) or {}).get("muc_fp")
+        if not r: out[slug] = {"status": "error", "error": err}; continue
         r["status"] = "new" if is_new(r["fp"], old) else "same"
         if isinstance(r["fp"], list) and old: r["added"] = [x for x in r["fp"] if x not in old]
         r["name"] = NAMES[slug]; out[slug] = r
@@ -105,7 +124,16 @@ def main():
                 fp = r["fp"]
                 if isinstance(fp, list) and isinstance((seen.get(slug) or {}).get("fp"), list):
                     fp = sorted(set(fp) | set(seen[slug]["fp"]))    # keep skipped ones (e.g. expired inserts) as seen
+                prev = seen.get(slug) or {}
+                if str(fp).startswith("muc|"):
+                    seen[slug] = {**prev, "muc_fp": fp, "seen": now}; continue
                 seen[slug] = {"fp": fp, "title": r.get("title", ""), "dates": r.get("dates", ""), "seen": now}
+                if slug in MUC:
+                    try:
+                        m = muc(slug)
+                        if m: seen[slug]["muc_fp"] = m["fp"]
+                    except Exception:
+                        if prev.get("muc_fp"): seen[slug]["muc_fp"] = prev["muc_fp"]
         json.dump(seen, open(seen_p, "w"), ensure_ascii=False, indent=1)
     if "--news" in args:
         np_ = args[args.index("--news") + 1]
