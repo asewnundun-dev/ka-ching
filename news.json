@@ -1,10 +1,45 @@
 {
- "checked": "2026-12-13T17:17:03Z",
+ "checked": "2026-12-14T16:23:48Z",
  "stores": {
+  "gsr": {
+   "state": "new",
+   "name": "GSR",
+   "title": "GSR brochure",
+   "dates": "",
+   "url": "https://e-brochures.mu/gsr",
+   "found": "2026-12-14T16:23:48Z"
+  },
   "way": {
-   "state": "error",
+   "state": "new",
    "name": "WAY",
-   "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1011)>"
+   "title": "WAY brochure",
+   "dates": "",
+   "url": "https://e-brochures.mu/way",
+   "found": "2026-12-14T16:23:48Z"
+  },
+  "winners": {
+   "state": "new",
+   "name": "Winners",
+   "title": "Catalogue special gourmet winners decembre 2026",
+   "dates": "",
+   "url": "https://www.winners.mu/ebrochure",
+   "found": "2026-12-14T16:23:48Z"
+  },
+  "carrefour": {
+   "state": "new",
+   "name": "Carrefour",
+   "title": "Que la fête commence ! (Du 17 novembre au 14 décembre 2026); Un noël hallucinant (Du 18 novembre au 14 décembre 2026); Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Que la fête commence ! (Jusqu'au 14 décembre 2026); Un Noël à partager (Du 15 au 31 décembre 2026)",
+   "dates": "",
+   "url": "https://carrefourmaurice.com/catalogues/carrefour",
+   "found": "2026-12-14T16:23:48Z"
+  },
+  "myfamily-grocer": {
+   "state": "new",
+   "name": "MyFamily Grocer",
+   "title": "EOM-DECEMBER-2026-BROCHURE-FINAL-v3-COMPRESSED.pdf; FINAL-BLACK-FRIDAY-VERISON-2-DIGITAL.pdf; MFG_VIVA-FRESH-MARKET-BROCHURE-12-15-DEC-26-v1-COMPRESSED.pdf",
+   "dates": "",
+   "url": "https://myfamilygrocer.mu/specials/",
+   "found": "2026-12-14T16:23:48Z"
   }
  }
 }
