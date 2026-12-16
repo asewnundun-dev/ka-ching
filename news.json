@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-15T20:55:20Z",
+ "checked": "2026-12-16T12:54:02Z",
  "stores": {
   "gsr": {
    "state": "new",
@@ -8,6 +8,22 @@
    "dates": "",
    "url": "https://e-brochures.mu/gsr",
    "found": "2026-12-14T16:23:48Z"
+  },
+  "intermart": {
+   "state": "new",
+   "name": "Intermart",
+   "title": "Intermart brochure",
+   "dates": "",
+   "url": "https://e-brochures.mu/intermart",
+   "found": "2026-12-16T12:54:02Z"
+  },
+  "super-u": {
+   "state": "new",
+   "name": "Super U",
+   "title": "Super U brochure",
+   "dates": "",
+   "url": "https://e-brochures.mu/super-u",
+   "found": "2026-12-16T12:54:02Z"
   },
   "way": {
    "state": "new",
