@@ -1,6 +1,14 @@
 {
- "checked": "2026-12-17T07:46:53Z",
+ "checked": "2026-12-18T07:14:16Z",
  "stores": {
+  "dream-price": {
+   "state": "new",
+   "name": "Dream Price",
+   "title": "Dream Price brochure",
+   "dates": "",
+   "url": "https://e-brochures.mu/dream-price",
+   "found": "2026-12-18T07:14:16Z"
+  },
   "gsr": {
    "state": "new",
    "name": "GSR",
@@ -33,10 +41,15 @@
    "url": "https://e-brochures.mu/way",
    "found": "2026-12-14T16:23:48Z"
   },
+  "kingsavers": {
+   "state": "error",
+   "name": "KingSavers",
+   "error": "no brochure link found on the page"
+  },
   "winners": {
    "state": "new",
    "name": "Winners",
-   "title": "Catalogue special gourmet winners decembre 2026",
+   "title": "Joyeux noel et bonne annee 2027",
    "dates": "",
    "url": "https://www.winners.mu/ebrochure",
    "found": "2026-12-14T16:23:48Z"
@@ -44,7 +57,7 @@
   "carrefour": {
    "state": "new",
    "name": "Carrefour",
-   "title": "Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Un Noël à partager (Du 15 au 31 décembre 2026)",
+   "title": "Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Un Noël à partager (Du 15 au 31 décembre 2026); Offre du week-end (Du 18 au 20 décembre 2026)",
    "dates": "",
    "url": "https://carrefourmaurice.com/catalogues/carrefour",
    "found": "2026-12-14T16:23:48Z"
@@ -52,7 +65,7 @@
   "myfamily-grocer": {
    "state": "new",
    "name": "MyFamily Grocer",
-   "title": "EOM-DECEMBER-2026-BROCHURE-FINAL-v3-COMPRESSED.pdf; FINAL-BLACK-FRIDAY-VERISON-2-DIGITAL.pdf; MFG_VIVA-FRESH-MARKET-BROCHURE-12-15-DEC-26-v1-COMPRESSED.pdf",
+   "title": "EOM-DECEMBER-2026-BROCHURE-FINAL-v3-COMPRESSED.pdf; FINAL-BLACK-FRIDAY-VERISON-2-DIGITAL.pdf; MFG_VIVA-FRESH-MARKET-BROCHURE-28-NOV-2026-T.KA_.L-COMPRESSED.pdf",
    "dates": "",
    "url": "https://myfamilygrocer.mu/specials/",
    "found": "2026-12-14T16:23:48Z"
