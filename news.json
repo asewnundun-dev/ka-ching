@@ -1,6 +1,14 @@
 {
- "checked": "2026-12-19T04:05:09Z",
+ "checked": "2026-12-19T06:58:50Z",
  "stores": {
+  "lolo": {
+   "state": "new",
+   "name": "Lolo",
+   "title": "Lolo catalogue",
+   "dates": "18 December - 20 December 2026",
+   "url": "https://mu-catalogues.com/lolo-hyper-catalogues",
+   "found": "2026-12-19T06:58:50Z"
+  },
   "kingsavers": {
    "state": "error",
    "name": "KingSavers",
