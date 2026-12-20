@@ -1,10 +1,13 @@
 {
- "checked": "2026-12-19T10:09:58Z",
+ "checked": "2026-12-20T07:06:51Z",
  "stores": {
   "kingsavers": {
-   "state": "error",
+   "state": "new",
    "name": "KingSavers",
-   "error": "no brochure link found on the page"
+   "title": "KingSavers brochure 102",
+   "dates": "",
+   "url": "https://brochure.kingsavers.mu/",
+   "found": "2026-12-20T07:06:51Z"
   }
  }
 }
