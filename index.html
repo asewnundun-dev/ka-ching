@@ -372,6 +372,8 @@ label.sp .hint{grid-column:2/4;font-size:12px}
 .btn.incart{background:var(--save);color:#fff}
 .alt-note{margin-top:6px;font-size:12.5px;background:color-mix(in srgb,var(--c) 10%,var(--paper));border-left:3px solid var(--c);border-radius:8px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .alt-note .btn{margin-left:auto}
+.far{display:grid;gap:6px;margin:8px 0 4px;padding:10px 12px;font-size:13px;border:1px dashed var(--c,var(--dash));border-radius:var(--r);background:color-mix(in srgb,var(--c,var(--save)) 6%,var(--paper))}
+.far .alt-note{margin-top:0}
 .switch-all{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--save) 12%,var(--paper));border:1px solid var(--save);border-radius:var(--r);padding:12px 14px}
 .switch-all div{display:grid;gap:2px}
 .rc-body{padding:12px 16px 16px;display:grid;gap:10px;justify-items:start}
@@ -1486,6 +1488,7 @@ function setHome(id, silent){
   $("homeChip").hidden = !TRAVEL; if (TRAVEL) $("homeChip").textContent = "⌂ " + TRAVEL.home.label;
   if (!silent){ toast(`Trips now start from ${TRAVEL ? TRAVEL.home.label : "your home"}`); if (view === "list") buildPlan(); }
   if (view === "brochures") renderBranches();
+  if (view === "cart") renderCart();
 }
 function homePicker(first){
   const A = TRAVEL_ALL; if (!A || !A.homes) return;
@@ -1820,6 +1823,43 @@ function cartChanged(){
   if (view === "cart") renderCart();
   if (view === "brochures") renderHotspots();
 }
+/* a far-away shop in the cart: the same items at another supermarket, fuel and time included */
+const tripCost = S => { if (!S.length) return 0; const t = bestTour(S); return fuelRs(t.km) + (CAR.timeRs || 0) * (t.min + STOP_MIN * S.length) / 60; };
+let SWAPS = {};
+function storeSwaps(g, s){
+  if (!TRAVEL || !CAR.on || !TRAVEL.nodes.includes(s)) return null;
+  const N = TRAVEL.nodes, stops = g.order.filter(x => N.includes(x)), others = stops.filter(x => x !== s);
+  const list = g.by[s].filter(x => x.i != null); if (!list.length) return null;
+  const sub = list.reduce((a, x) => a + x.p.p * x.c.qty, 0), base = tripCost(others), stopCost = tripCost(stops) - base;
+  // items not on promo at the other shop are costed at their normal shelf price (the brochure's old price, or +15%)
+  const opts = [], tryIn = (allowed, t) => { const moves = [], left = []; let items = 0, shelf = 0;
+    for (const x of list){ const j = sameIn(x.i, allowed);
+      if (j == null){ left.push(x); shelf += (x.p.o || x.p.p * 1.15) * x.c.qty; } else { moves.push([x.c.k, j]); items += P[j].p * x.c.qty; } }
+    if (!moves.length || left.length > moves.length || (left.length && !t)) return;
+    const newStops = [...new Set([...others, ...moves.map(([, j]) => P[j].s)])], drive = tripCost(newStops) - base;
+    opts.push({t, moves, left, items, shelf, drive, net: (sub + stopCost) - (items + shelf + drive), shops: [...new Set(moves.map(([, j]) => P[j].s))]}); };
+  N.slice(1).forEach(t => { if (t !== s && ON.has(t) && STORE[t]) tryIn(new Set([t]), t); });
+  if (others.length > 1) tryIn(new Set(others), null);            // split between the other stops already on the trip
+  opts.sort((a, b) => a.left.length - b.left.length || b.net - a.net);
+  return {km: TRAVEL.km[0][N.indexOf(s)], min: TRAVEL.min[0][N.indexOf(s)], stopCost, sub, n: list.length, opts: opts.slice(0, 3), others};
+}
+function swapHTML(s, w){
+  if (!w || (w.stopCost < 60 && !(w.opts[0] && w.opts[0].net > 1))) return "";
+  const name = x => esc(STORE[x]?.name || x), kmOf = x => TRAVEL.km[0][TRAVEL.nodes.indexOf(x)];
+  let h = `<div class="far"><div><b>${w.km.toFixed(1)} km from ${esc(TRAVEL.home.label)}</b> · this stop adds about <b>${rs(w.stopCost)}</b> in fuel${CAR.timeRs ? " and time" : ""}${w.others.length ? " to your trip" : " (there and back)"}.</div>`;
+  const good = w.opts.filter(o => o.net > 1);
+  if (good.length){
+    h += `<div class="hint">Nearer options for ${w.n === 1 ? "this item" : `these ${w.n} items`}, driving included:</div>`;
+    good.forEach((o, k) => { const where = o.t ? `at <b>${name(o.t)}</b> (${kmOf(o.t).toFixed(1)} km${w.others.includes(o.t) ? ", already on your trip" : ""})` : `split between your other stops (${o.shops.map(name).join(", ")})`;
+      const lf = o.left.map(x => esc(x.p.n)).join(", ");
+      h += `<div class="alt-note" style="--c:${sc(o.t || o.shops[0])}"><span>${o.left.length ? `${o.moves.length} of ${w.n} items on promo ` : ""}${where}: ${rs(o.items)}${o.left.length ? ` + about ${rs(o.shelf)} at the normal price for ${lf}` : " for the items"}${o.drive > 0.5 ? ` + ${rs(o.drive)} driving` : ""} · <span class="saving">save about ${rs(o.net)} overall</span></span> <button class="btn sm" data-swstore="${s}" data-opt="${k}">Switch</button></div>`; });
+  } else if (w.opts.length){
+    const o = w.opts[0];
+    h += `<div class="hint">Staying here is cheapest, drive included: the best alternative${o.t ? `, ${name(o.t)},` : ""} would cost about ${rs(-o.net)} more.</div>`;
+  } else h += `<div class="hint">No other chosen supermarket has ${w.n === 1 ? "this item" : "most of these items"} on promo this month.</div>`;
+  SWAPS[s] = good;
+  return h + `</div>`;
+}
 function renderCart(){
   const g = cartGroups(), body = $("cartBody"), acts = $("cartActs");
   if (!CART.length){
@@ -1828,6 +1868,7 @@ function renderCart(){
     return;
   }
   acts.innerHTML = `<button class="btn" id="cartPdf">Download PDF</button><button class="btn ghost" id="cartCopy">Copy as text</button><button class="btn line" id="cartEmpty">Empty cart</button>`;
+  SWAPS = {};
   const alts = new Map(); g.order.forEach(s => g.by[s].forEach(({c, i}) => { if (i != null){ const a = cheaperAlt(i); if (a) alts.set(c.k, {...a, qty: c.qty}); } }));
   const altSave = [...alts.values()].reduce((a, x) => a + x.save * x.qty, 0);
   let h = `<div class="forecast"><div><div class="sub">Forecast at the till · ${g.units} item${g.units!==1?"s":""} · ${g.order.length} supermarket${g.order.length!==1?"s":""}</div>
@@ -1837,7 +1878,7 @@ function renderCart(){
   if (alts.size) h += `<div class="switch-all"><div><b>${alts.size} item${alts.size !== 1 ? "s are" : " is"} cheaper at another supermarket</b><span class="hint">Switching could save you about ${rs(altSave)}. Each one is marked below.</span></div><button class="btn" id="switchAll">Switch all</button></div>`;
   g.order.forEach(s => {
     const list = g.by[s], sub = list.reduce((a, x) => a + x.p.p * x.c.qty, 0), sv = list.reduce((a, x) => a + (x.p.o ? (x.p.o - x.p.p) * x.c.qty : 0), 0), n = list.reduce((a, x) => a + x.c.qty, 0);
-    h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>${esc(STORE[s]?.name || s)}</h3><span class="hint ends ${STORE[s] ? endsCls(s) : ""}">${STORE[s] ? esc(endsText(s)) : ""}</span><span class="mono">${rs(sub)}</span></div>`;
+    h += `<div class="shop" style="--c:${sc(s)}"><div class="shop-h"><h3>${esc(STORE[s]?.name || s)}</h3><span class="hint ends ${STORE[s] ? endsCls(s) : ""}">${STORE[s] ? esc(endsText(s)) : ""}</span><span class="mono">${rs(sub)}</span></div>${swapHTML(s, storeSwaps(g, s))}`;
     list.forEach(({c, i, p}) => {
       h += `<div class="cart-item">${i != null ? photoHTML(i) : `<span class="thumb blank" style="--c:${sc(s)}">?</span>`}
         <div class="li-main"><div class="nm">${esc(p.n)}</div><div class="hint">${esc(zt(p))}${p.u!=null?` · ${rs(p.u)}/${p.ub}`:""} · ${rs(p.p)} each${i != null && p.pg ? ` · <a href="#" data-open="${p.s}:${p.pg}">page ${p.pg}</a>` : ""}</div>
@@ -1850,6 +1891,7 @@ function renderCart(){
     });
     h += `<div class="shop-f"><span>${n} item${n!==1?"s":""}${sv ? ` · <span class="saving">saving ${rs(sv)}</span>` : ""}</span><span>Pay at ${esc(STORE[s]?.name || s)} <b>${rs(sub)}</b></span></div></div>`;
   });
+  if (TRAVEL_ALL && !TRAVEL) h += `<div class="far"><span><b>Is a supermarket far from you?</b> <span class="hint">Tell us where you live and the cart will offer nearer shops, fuel and time included.</span></span> <button class="btn sm" data-pick-home>Set my town</button></div>`;
   h += `<p class="hint">The forecast uses promo prices, valid only until each brochure's end date. Your cart is kept on this device.</p>`;
   body.innerHTML = h; hydrate(body);
   $("cartPdf").onclick = () => makePdf({title:"Ka-Ching! cart", file:"cart", total:g.total, saved:g.saved, order:g.order.filter(s => g.by[s].some(x => x.i != null)),
@@ -1926,6 +1968,9 @@ function switchItem(k, j, silent){
 }
 $("cartBody").addEventListener("click", e => {
   const sw = e.target.closest("[data-sw]"); if (sw){ switchItem(sw.dataset.sw, +sw.dataset.to); return; }
+  const ss = e.target.closest("[data-swstore]"); if (ss){ const o = (SWAPS[ss.dataset.swstore] || [])[+ss.dataset.opt]; if (!o) return;
+    o.moves.forEach(([k, j]) => switchItem(k, j, true)); cartChanged();
+    toast(`Moved ${o.moves.length} item${o.moves.length !== 1 ? "s" : ""} to ${o.shops.map(x => STORE[x].name).join(" & ")}${o.left.length ? `. Still listed under ${STORE[ss.dataset.swstore].name}: ${o.left.map(x => x.p.n).join(", ")} (buy at the normal price at ${STORE[o.t].name}, or remove)` : ""}`); return; }
   const q = e.target.closest("[data-q]"); if (q){ const c = CART.find(x => x.k === q.dataset.k); if (c) cartSet(c.k, c.qty + +q.dataset.q); return; }
   const rm = e.target.closest("[data-rm]"); if (rm){ cartSet(rm.dataset.rm, 0); return; }
   if (e.target.closest("a[data-open]")) e.preventDefault();
