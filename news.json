@@ -1,13 +1,13 @@
 {
- "checked": "2026-12-20T07:06:51Z",
+ "checked": "2026-12-20T19:57:05Z",
  "stores": {
-  "kingsavers": {
+  "lolo": {
    "state": "new",
-   "name": "KingSavers",
-   "title": "KingSavers brochure 102",
+   "name": "Lolo",
+   "title": "lolo-dec-2026.pdf",
    "dates": "",
-   "url": "https://brochure.kingsavers.mu/",
-   "found": "2026-12-20T07:06:51Z"
+   "url": "https://lolohyper.mu/brochure/",
+   "found": "2026-12-20T19:57:05Z"
   }
  }
 }
