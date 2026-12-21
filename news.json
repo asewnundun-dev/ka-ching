@@ -1,21 +1,13 @@
 {
- "checked": "2026-12-21T07:55:18Z",
+ "checked": "2026-12-21T19:17:26Z",
  "stores": {
-  "lolo": {
-   "state": "new",
-   "name": "Lolo",
-   "title": "lolo-dec-2026.pdf",
-   "dates": "",
-   "url": "https://lolohyper.mu/brochure/",
-   "found": "2026-12-20T19:57:05Z"
-  },
   "myfamily-grocer": {
    "state": "new",
    "name": "MyFamily Grocer",
    "title": "EOM-DECEMBER-2026-BROCHURE-FINAL-v3-COMPRESSED.pdf; FINAL-BLACK-FRIDAY-VERISON-2-DIGITAL.pdf; MFG_VIVA-FRESH-MARKET-BROCHURE-22-27-DEC-26-FINAL-COMPRESSED.pdf",
    "dates": "",
    "url": "https://myfamilygrocer.mu/specials/",
-   "found": "2026-12-21T07:55:18Z"
+   "found": "2026-12-21T19:17:26Z"
   }
  }
 }
