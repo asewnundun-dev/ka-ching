@@ -1,4 +1,50 @@
 {
- "checked": "2026-12-21T20:18:48Z",
- "stores": {}
+ "checked": "2026-12-22T07:58:31Z",
+ "stores": {
+  "dream-price": {
+   "state": "new",
+   "name": "Dream Price",
+   "title": "Dream Price brochure",
+   "dates": "Promos du 18 Decembre au 18 Janvier 2027",
+   "url": "https://e-brochures.mu/dream-price",
+   "found": "2026-12-22T07:58:31Z"
+  },
+  "gsr": {
+   "state": "new",
+   "name": "GSR",
+   "title": "GSR brochure",
+   "dates": "Promos du 10 Decembre 2026 au 17 Janvier 2027",
+   "url": "https://e-brochures.mu/gsr",
+   "found": "2026-12-22T07:58:31Z"
+  },
+  "intermart": {
+   "state": "new",
+   "name": "Intermart",
+   "title": "Intermart brochure",
+   "dates": "Promos du 17 Decembre 2026 au 6 Janvier 2027",
+   "url": "https://e-brochures.mu/intermart",
+   "found": "2026-12-22T07:58:31Z"
+  },
+  "super-u": {
+   "state": "new",
+   "name": "Super U",
+   "title": "Super U brochure",
+   "dates": "Promos du 17 Decembre 2026 au 13 Janvier 2027",
+   "url": "https://e-brochures.mu/super-u",
+   "found": "2026-12-22T07:58:31Z"
+  },
+  "way": {
+   "state": "new",
+   "name": "WAY",
+   "title": "WAY brochure",
+   "dates": "Promos du 18 Decembre 2026 au 17 Janvier 2027",
+   "url": "https://e-brochures.mu/way",
+   "found": "2026-12-22T07:58:31Z"
+  },
+  "kingsavers": {
+   "state": "error",
+   "name": "KingSavers",
+   "error": "no brochure link found on the page"
+  }
+ }
 }
