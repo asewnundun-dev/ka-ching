@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22T07:58:31Z",
+ "checked": "2026-12-23T07:51:59Z",
  "stores": {
   "dream-price": {
    "state": "new",
@@ -41,10 +41,13 @@
    "url": "https://e-brochures.mu/way",
    "found": "2026-12-22T07:58:31Z"
   },
-  "kingsavers": {
-   "state": "error",
-   "name": "KingSavers",
-   "error": "no brochure link found on the page"
+  "carrefour": {
+   "state": "new",
+   "name": "Carrefour",
+   "title": "Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Un Noël à partager (Du 15 au 31 décembre 2026); Un Noël Hallucinant ! (Jusqu'au 31 décembre 2026)",
+   "dates": "",
+   "url": "https://carrefourmaurice.com/catalogues/carrefour",
+   "found": "2026-12-23T07:51:59Z"
   }
  }
 }
