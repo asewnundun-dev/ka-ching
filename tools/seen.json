@@ -1,37 +1,37 @@
 {
  "dream-price": {
-  "fp": "Qjc1OUE2RkY4RDYrY2k0N3FsaXRrNQ==|",
+  "fp": "Qjc1OUE2RkY4RDYrY2k0N3FsaXRrNQ==|Promos du 18 Decembre au 18 Janvier 2027",
   "title": "Dream Price brochure",
-  "dates": "",
-  "seen": "2026-12-19T10:09:49Z",
+  "dates": "Promos du 18 Decembre au 18 Janvier 2027",
+  "seen": "2026-12-25T10:41:44Z",
   "muc_fp": "muc|18 December 2026 - 18 January 2027"
  },
  "gsr": {
-  "fp": "Qjc1OUE2RkY4RDYrMXVqeXBoaGd2dQ==|",
+  "fp": "Qjc1OUE2RkY4RDYrMXVqeXBoaGd2dQ==|Promos du 10 Decembre 2026 au 17 Janvier 2027",
   "title": "GSR brochure",
-  "dates": "",
-  "seen": "2026-12-19T10:09:49Z",
+  "dates": "Promos du 10 Decembre 2026 au 17 Janvier 2027",
+  "seen": "2026-12-25T10:41:46Z",
   "muc_fp": "muc|10 December 2026 - 17 January 2027"
  },
  "intermart": {
-  "fp": "Qjc1OUE2RkY4RDYreGhwZmh6cjAydg==|",
+  "fp": "Qjc1OUE2RkY4RDYreGhwZmh6cjAydg==|Promos du 17 Decembre 2026 au 6 Janvier 2027",
   "title": "Intermart brochure",
-  "dates": "",
-  "seen": "2026-12-19T10:09:49Z",
+  "dates": "Promos du 17 Decembre 2026 au 6 Janvier 2027",
+  "seen": "2026-12-25T10:41:47Z",
   "muc_fp": "muc|17 December 2026 - 6 January 2027"
  },
  "super-u": {
-  "fp": "Qjc1OUE2RkY4RDYrdXBtMHBoejJneA==|",
+  "fp": "Qjc1OUE2RkY4RDYrdXBtMHBoejJneA==|Promos du 17 Decembre 2026 au 13 Janvier 2027",
   "title": "Super U brochure",
-  "dates": "",
-  "seen": "2026-12-19T10:09:49Z",
-  "muc_fp": "muc|17 December 2026 - 13 January 2027"
+  "dates": "Promos du 17 Decembre 2026 au 13 Janvier 2027",
+  "seen": "2026-12-25T10:41:48Z",
+  "muc_fp": "muc|23 December - 27 December 2026"
  },
  "way": {
-  "fp": "Qjc1OUE2RkY4RDYrdGNqc2MxZGU0Nw==|",
+  "fp": "Qjc1OUE2RkY4RDYrdGNqc2MxZGU0Nw==|Promos du 18 Decembre 2026 au 17 Janvier 2027",
   "title": "WAY brochure",
-  "dates": "",
-  "seen": "2026-12-19T10:09:49Z"
+  "dates": "Promos du 18 Decembre 2026 au 17 Janvier 2027",
+  "seen": "2026-12-25T11:01:30Z"
  },
  "lolo": {
   "fp": "lolo-dec-2026.pdf",
@@ -61,11 +61,13 @@
    "146",
    "148",
    "149",
-   "151"
+   "151",
+   "152",
+   "153"
   ],
-  "title": "Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Un Noël à partager (Du 15 au 31 décembre 2026); Offre du week-end (Du 18 au 20 décembre 2026)",
+  "title": "Un noël à prix cadeaux (Du 01 au 31 décembre 2026); Un Noël à partager (Du 15 au 31 décembre 2026); Un Noël Hallucinant ! (Jusqu'au 31 décembre 2026); Offres du Week-end (Du 25 au 27 décembre 2026)",
   "dates": "",
-  "seen": "2026-12-19T10:09:49Z"
+  "seen": "2026-12-25T10:41:24Z"
  },
  "myfamily-grocer": {
   "fp": [
