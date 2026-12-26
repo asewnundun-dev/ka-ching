@@ -1,4 +1,10 @@
 {
- "checked": "2026-12-25T11:22:38Z",
- "stores": {}
+ "checked": "2026-12-26T07:49:59Z",
+ "stores": {
+  "kingsavers": {
+   "state": "error",
+   "name": "KingSavers",
+   "error": "no brochure link found on the page"
+  }
+ }
 }
